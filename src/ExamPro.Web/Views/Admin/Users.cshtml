@@ -1,0 +1,49 @@
+@model List<ExamPro.Web.Models.Domain.ApplicationUser>
+@{
+    ViewData["Title"] = "Foydalanuvchilar";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between mb-3">
+        <h2 class="fw-bold">Foydalanuvchilar</h2>
+        <form method="get" class="d-flex gap-2">
+            <input name="search" value="@ViewBag.Search" class="form-control" placeholder="Qidirish..." />
+            <button class="ep-btn-primary"><i class="fas fa-search"></i></button>
+        </form>
+    </div>
+    <div class="ep-card">
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Ism</th>
+                        <th>Email</th>
+                        <th>Yuz</th>
+                        <th>Faol</th>
+                        <th>Qo'shilgan</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model)
+                    {
+                        <tr>
+                            <td><strong>@u.FullName</strong></td>
+                            <td>@u.Email</td>
+                            <td>@(u.IsFaceRegistered ? "✓" : "—")</td>
+                            <td>@(u.IsActive ? "✓" : "✗")</td>
+                            <td class="text-muted-2 small">@u.CreatedAt.ToString("yyyy-MM-dd")</td>
+                            <td>
+                                <form asp-action="ToggleUserActive" asp-route-id="@u.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button class="btn btn-sm ep-btn-outline">@(u.IsActive ? "Faolsizlantirish" :
+                                                                                         "Faollashtirish")</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>

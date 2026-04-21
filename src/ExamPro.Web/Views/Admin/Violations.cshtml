@@ -1,0 +1,33 @@
+@model List<ExamPro.Web.Models.Domain.ViolationLog>
+@{
+    ViewData["Title"] = "Buzilishlar";
+}
+
+<div class="container-fluid py-4">
+    <h2 class="fw-bold mb-3"><i class="fas fa-exclamation-triangle"></i> Buzilishlar jurnali</h2>
+    <div class="ep-card">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Sana</th>
+                    <th>Foydalanuvchi</th>
+                    <th>Test</th>
+                    <th>Turi</th>
+                    <th>Tafsilotlar</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var v in Model)
+                {
+                    <tr>
+                        <td class="small text-muted-2">@v.OccurredAt.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                        <td>@v.User?.FullName</td>
+                        <td>@v.ExamSession?.Exam?.Title</td>
+                        <td><span class="badge bg-warning">@v.ViolationType</span></td>
+                        <td class="small">@v.AdditionalData</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

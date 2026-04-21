@@ -1,0 +1,51 @@
+@model ExamEditViewModel
+@{
+    ViewData["Title"] = Model.Id == null ? "Yangi test" : "Testni tahrirlash";
+}
+
+<div class="container py-4">
+    <h2 class="fw-bold mb-3">@ViewData["Title"]</h2>
+    <form asp-action="EditExam" method="post" class="ep-card">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+        <div class="row g-3">
+            <div class="col-md-8"><label class="form-label">Nomi</label><input asp-for="Title" class="form-control" />
+            </div>
+            <div class="col-md-4"><label class="form-label">Kategoriya</label>
+                <select asp-for="CategoryId" class="form-select">
+                    @foreach (var c in Model.AvailableCategories)
+                    {
+                        <option value="@c.Id">@c.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12"><label class="form-label">Tavsif</label><textarea asp-for="Description"
+                                                                                      class="form-control" rows="3"></textarea></div>
+                <div class="col-md-3"><label class="form-label">Davomiyligi (daq)</label><input asp-for="DurationMinutes"
+                                                                                                    type="number" class="form-control" /></div>
+                    <div class="col-md-3"><label class="form-label">O'tish balli (%)</label><input asp-for="PassingScore"
+                                                                                                       type="number" class="form-control" /></div>
+                        <div class="col-md-3"><label class="form-label">Ruxsat etilgan urinishlar</label><input
+                            asp-for="AllowedAttempts" type="number" class="form-control" /></div>
+                            <div class="col-md-3 d-flex align-items-end">
+                                <div class="form-check"><input asp-for="IsPublished" class="form-check-input" /><label
+                                    class="form-check-label">Nashr etilgan</label></div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-check"><input asp-for="ShowResultImmediately" class="form-check-input" /><label
+                                        class="form-check-label">Natijani darhol ko'rsatish</label></div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-check"><input asp-for="ShuffleQuestions" class="form-check-input" /><label
+                                            class="form-check-label">Savollarni aralashtirish</label></div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-check"><input asp-for="ShuffleAnswers" class="form-check-input" /><label
+                                                class="form-check-label">Javoblarni aralashtirish</label></div>
+                                            </div>
+                                        </div>
+                                        <div class="mt-3"><button class="ep-btn-primary"><i class="fas fa-save"></i> Saqlash</button> <a
+                                            class="ep-btn-outline" asp-action="Exams">Bekor qilish</a></div>
+                                        </form>
+                                    </div>

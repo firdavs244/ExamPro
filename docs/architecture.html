@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ExamPro — Arxitektura</title>
+<style>
+  :root {
+    --bg: #0d0f1a; --bg2: #131728; --bg3: #1a1f35;
+    --border: rgba(99,102,241,.25); --border2: rgba(99,102,241,.12);
+    --purple: #6366f1; --cyan: #06b6d4; --green: #10b981; --amber: #f59e0b;
+    --red: #ef4444; --pink: #ec4899;
+    --grad: linear-gradient(135deg,#6366f1,#8b5cf6,#06b6d4);
+    --text: #e2e8f0; --muted: #94a3b8; --muted2: #64748b;
+    --radius: 14px; --shadow: 0 8px 32px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+
+  /* ─── NAV ─── */
+  nav{position:sticky;top:0;z-index:100;background:rgba(13,15,26,.85);backdrop-filter:blur(18px);
+      border-bottom:1px solid var(--border2);padding:.85rem 2rem;
+      display:flex;align-items:center;justify-content:space-between;gap:1rem}
+  .nav-brand{font-size:1.2rem;font-weight:700;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .nav-links{display:flex;gap:.25rem;flex-wrap:wrap}
+  .nav-links a{padding:.45rem .9rem;border-radius:8px;font-size:.875rem;color:var(--muted);transition:.2s}
+  .nav-links a:hover,.nav-links a.active{background:rgba(99,102,241,.18);color:var(--text)}
+  .nav-badge{font-size:.72rem;color:var(--muted2);border:1px solid var(--border2);border-radius:20px;padding:.2rem .75rem;white-space:nowrap}
+
+  /* ─── HERO ─── */
+  .hero{padding:6rem 2rem 5rem;text-align:center;position:relative;overflow:hidden}
+  .hero::before{content:'';position:absolute;inset:0;
+    background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(99,102,241,.18),transparent),
+               radial-gradient(ellipse 50% 50% at 80% 70%,rgba(6,182,212,.1),transparent);pointer-events:none}
+  .hero-tag{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--border);border-radius:20px;
+            padding:.3rem 1rem;font-size:.8rem;color:var(--muted);margin-bottom:1.5rem}
+  .hero-tag span{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+  .hero h1{font-size:clamp(2.4rem,6vw,4.2rem);font-weight:800;line-height:1.15;
+           background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:1.2rem}
+  .hero p{font-size:1.15rem;color:var(--muted);max-width:650px;margin:0 auto 2.5rem}
+  .hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+  .btn-primary{background:var(--grad);color:#fff;padding:.75rem 1.75rem;border-radius:10px;font-weight:600;font-size:.95rem;transition:.2s;border:0;cursor:pointer}
+  .btn-primary:hover{opacity:.88;transform:translateY(-1px)}
+  .btn-outline{border:1px solid var(--border);color:var(--text);padding:.75rem 1.75rem;border-radius:10px;font-weight:600;font-size:.95rem;transition:.2s;background:transparent}
+  .btn-outline:hover{background:rgba(99,102,241,.12)}
+  .hero-stats{display:flex;justify-content:center;gap:2.5rem;margin-top:3.5rem;flex-wrap:wrap}
+  .hero-stat .num{font-size:2rem;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero-stat .lbl{font-size:.8rem;color:var(--muted2);margin-top:.15rem}
+
+  /* ─── SECTION ─── */
+  section{padding:5rem 2rem;max-width:1200px;margin:0 auto}
+  .sec-tag{display:inline-block;font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+           color:var(--purple);background:rgba(99,102,241,.12);border-radius:6px;padding:.25rem .75rem;margin-bottom:1rem}
+  .sec-title{font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:800;margin-bottom:.75rem}
+  .sec-sub{color:var(--muted);font-size:1.05rem;max-width:640px;margin-bottom:2.5rem}
+
+  /* ─── CARD ─── */
+  .card{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:1.5rem;transition:.25s}
+  .card:hover{border-color:var(--border);transform:translateY(-2px);box-shadow:var(--shadow)}
+  .card-title{font-size:1rem;font-weight:700;margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem}
+  .card-body{font-size:.88rem;color:var(--muted)}
+
+  /* ─── GRID ─── */
+  .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem}
+  .grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
+  .grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem}
+
+  /* ─── TABS ─── */
+  .tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:2rem}
+  .tab{padding:.5rem 1.1rem;border-radius:8px;border:1px solid var(--border2);font-size:.875rem;cursor:pointer;
+       color:var(--muted);background:transparent;transition:.2s}
+  .tab.active,.tab:hover{background:rgba(99,102,241,.18);border-color:var(--border);color:var(--text)}
+
+  /* ─── ARCH DIAGRAM ─── */
+  .arch-diagram{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:2rem;overflow-x:auto}
+  .arch-row{display:flex;align-items:center;gap:0;flex-wrap:wrap;justify-content:center}
+  .arch-box{background:var(--bg3);border-radius:10px;padding:.7rem 1.1rem;font-size:.8rem;font-weight:600;
+            text-align:center;white-space:nowrap;min-width:110px;border:1px solid var(--border2);position:relative}
+  .arch-box .sub{font-size:.68rem;color:var(--muted2);font-weight:400;margin-top:.15rem}
+  .arch-box.purple{border-color:rgba(99,102,241,.5);box-shadow:0 0 18px rgba(99,102,241,.15)}
+  .arch-box.cyan{border-color:rgba(6,182,212,.5);box-shadow:0 0 18px rgba(6,182,212,.1)}
+  .arch-box.green{border-color:rgba(16,185,129,.5);box-shadow:0 0 18px rgba(16,185,129,.1)}
+  .arch-box.amber{border-color:rgba(245,158,11,.5);box-shadow:0 0 18px rgba(245,158,11,.1)}
+  .arch-box.red{border-color:rgba(239,68,68,.5);box-shadow:0 0 18px rgba(239,68,68,.1)}
+  .arch-box.pink{border-color:rgba(236,72,153,.5);box-shadow:0 0 18px rgba(236,72,153,.1)}
+  .arch-arrow{color:var(--muted2);font-size:1.4rem;padding:0 .4rem;flex-shrink:0}
+  .arch-arrow.v{transform:rotate(90deg);display:block;text-align:center;margin:.3rem auto}
+  .arch-col{display:flex;flex-direction:column;align-items:center;gap:.5rem}
+  .arch-cols{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;margin-top:1.5rem}
+  .arch-label{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2);
+              margin-bottom:.5rem;text-align:center}
+
+  /* ─── BADGE / PILL ─── */
+  .badge{display:inline-flex;align-items:center;gap:.3rem;font-size:.75rem;font-weight:600;
+         padding:.25rem .65rem;border-radius:20px;background:rgba(99,102,241,.15);color:var(--purple);border:1px solid rgba(99,102,241,.3)}
+  .badge.green{background:rgba(16,185,129,.12);color:var(--green);border-color:rgba(16,185,129,.3)}
+  .badge.cyan{background:rgba(6,182,212,.12);color:var(--cyan);border-color:rgba(6,182,212,.3)}
+  .badge.amber{background:rgba(245,158,11,.12);color:var(--amber);border-color:rgba(245,158,11,.3)}
+  .badge.red{background:rgba(239,68,68,.12);color:var(--red);border-color:rgba(239,68,68,.3)}
+  .badge.pink{background:rgba(236,72,153,.12);color:var(--pink);border-color:rgba(236,72,153,.3)}
+
+  /* ─── FLOW ─── */
+  .flow-container{position:relative}
+  .flow-actors{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:.5rem;margin-bottom:2rem}
+  .flow-actor{text-align:center;font-size:.72rem;color:var(--muted);padding:.5rem .25rem}
+  .flow-actor .icon{width:44px;height:44px;border-radius:10px;background:var(--bg3);border:1px solid var(--border2);
+                    display:flex;align-items:center;justify-content:center;margin:0 auto .4rem;font-size:1.1rem}
+  .flow-step{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:1.5rem 1.75rem;
+             margin-bottom:1rem;display:flex;gap:1.25rem;align-items:flex-start;transition:.25s;cursor:pointer}
+  .flow-step.active{border-color:var(--purple);background:rgba(99,102,241,.07)}
+  .flow-step-num{width:32px;height:32px;border-radius:50%;background:var(--grad);display:flex;align-items:center;
+                 justify-content:center;font-size:.8rem;font-weight:700;color:#fff;flex-shrink:0;margin-top:.1rem}
+  .flow-step-body h4{font-size:.95rem;font-weight:700;margin-bottom:.35rem}
+  .flow-step-body p{font-size:.85rem;color:var(--muted);margin-bottom:.5rem}
+  .flow-code{background:var(--bg);border-radius:8px;padding:.9rem 1rem;font-family:'Courier New',monospace;font-size:.78rem;
+             color:#a5b4fc;border:1px solid var(--border2);margin-top:.5rem;overflow-x:auto;white-space:pre}
+
+  /* ─── LAYER ─── */
+  .layer{border-radius:12px;padding:1.4rem 1.6rem;margin-bottom:.9rem;border:1px solid}
+  .layer.domain{background:rgba(99,102,241,.07);border-color:rgba(99,102,241,.3)}
+  .layer.application{background:rgba(6,182,212,.07);border-color:rgba(6,182,212,.3)}
+  .layer.infra{background:rgba(16,185,129,.07);border-color:rgba(16,185,129,.3)}
+  .layer.presentation{background:rgba(245,158,11,.07);border-color:rgba(245,158,11,.3)}
+  .layer-title{font-size:.95rem;font-weight:700;margin-bottom:.4rem;display:flex;align-items:center;gap:.5rem}
+  .layer-desc{font-size:.85rem;color:var(--muted);margin-bottom:.5rem}
+  .layer-files{font-size:.78rem;color:var(--muted2);font-family:monospace;background:rgba(0,0,0,.3);border-radius:6px;padding:.45rem .7rem;margin-top:.5rem}
+  .layer-note{font-size:.78rem;color:var(--muted2);margin-top:.45rem;font-style:italic}
+
+  /* ─── TECH ─── */
+  .tech-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1rem}
+  .tech-item{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:1.1rem 1rem;text-align:center;transition:.2s}
+  .tech-item:hover{border-color:var(--border);transform:translateY(-2px)}
+  .tech-item .tech-icon{font-size:1.8rem;margin-bottom:.5rem}
+  .tech-item .tech-name{font-size:.85rem;font-weight:700}
+  .tech-item .tech-cat{font-size:.72rem;color:var(--muted2);margin-top:.1rem}
+  .tech-section-title{font-size:1rem;font-weight:700;color:var(--purple);margin:1.75rem 0 .75rem;display:flex;align-items:center;gap:.5rem}
+  .tech-section-title::after{content:'';flex:1;height:1px;background:var(--border2)}
+
+  /* ─── SERVICES TABLE ─── */
+  .service-table{width:100%;border-collapse:collapse}
+  .service-table th{text-align:left;font-size:.75rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted2);
+                    padding:.6rem 1rem;border-bottom:1px solid var(--border2)}
+  .service-table td{padding:.75rem 1rem;border-bottom:1px solid var(--border2);font-size:.85rem;vertical-align:middle}
+  .service-table tr:last-child td{border-bottom:0}
+  .service-table tr:hover td{background:rgba(99,102,241,.04)}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:.4rem}
+  .dot.green{background:var(--green)}
+  .dot.cyan{background:var(--cyan)}
+  .dot.amber{background:var(--amber)}
+  .dot.red{background:var(--red)}
+  .dot.purple{background:var(--purple)}
+
+  /* ─── SECURITY ─── */
+  .sec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+  .sec-item{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:1.25rem;display:flex;gap:.85rem;align-items:flex-start}
+  .sec-item .sec-icon{width:38px;height:38px;border-radius:9px;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.3);
+                      display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+  .sec-item h4{font-size:.9rem;font-weight:700;margin-bottom:.25rem}
+  .sec-item p{font-size:.82rem;color:var(--muted)}
+
+  /* ─── DOMAIN MODEL ─── */
+  .entity-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem}
+  .entity-card{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;overflow:hidden}
+  .entity-header{background:rgba(99,102,241,.15);padding:.65rem 1rem;font-size:.82rem;font-weight:700;
+                 border-bottom:1px solid var(--border2);color:var(--purple);display:flex;align-items:center;gap:.4rem}
+  .entity-body{padding:.75rem 1rem}
+  .entity-field{font-size:.78rem;color:var(--muted);padding:.2rem 0;display:flex;justify-content:space-between;gap:.5rem}
+  .entity-field .type{color:var(--muted2);font-family:monospace}
+
+  /* ─── SIGNALR ─── */
+  .hub-event{background:var(--bg3);border-radius:8px;padding:.75rem 1rem;margin-bottom:.5rem;display:flex;gap:.75rem;align-items:center}
+  .hub-dir{font-size:.7rem;font-weight:700;padding:.2rem .5rem;border-radius:4px;flex-shrink:0}
+  .hub-dir.server{background:rgba(99,102,241,.2);color:var(--purple)}
+  .hub-dir.client{background:rgba(6,182,212,.2);color:var(--cyan)}
+  .hub-name{font-size:.85rem;font-weight:700;min-width:170px}
+  .hub-desc{font-size:.8rem;color:var(--muted)}
+
+  /* ─── FOOTER ─── */
+  footer{border-top:1px solid var(--border2);padding:2rem;text-align:center;color:var(--muted2);font-size:.82rem}
+  footer span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
+
+  /* ─── SCROLL REVEAL ─── */
+  .reveal{opacity:0;transform:translateY(28px);transition:.6s ease}
+  .reveal.visible{opacity:1;transform:none}
+
+  /* ─── DIVIDER ─── */
+  .divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:0 2rem}
+
+  /* Responsive */
+  @media(max-width:640px){nav{flex-direction:column;align-items:flex-start}.hero{padding:4rem 1rem 3rem}
+    section{padding:3.5rem 1rem}.arch-cols{gap:1rem}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-brand">ExamPro</a>
+  <div class="nav-links">
+    <a href="#architecture" class="active">Arxitektura</a>
+    <a href="#flow">So'rov Oqimi</a>
+    <a href="#layers">Qatlamlar</a>
+    <a href="#domain">Domain Model</a>
+    <a href="#signalr">SignalR</a>
+    <a href="#security">Xavfsizlik</a>
+    <a href="#tech">Texnologiyalar</a>
+  </div>
+  <div class="nav-badge">6 Docker Servis • ASP.NET 9 • MVC + SignalR • Face AI</div>
+</nav>
+
+<!-- HERO -->
+<div id="hero" class="hero">
+  <div class="hero-tag"><span></span> Production-ready • Docker Compose</div>
+  <h1>ExamPro</h1>
+  <p>Yuz tanish texnologiyasi bilan jihozlangan aqlli online imtihon platformasi.<br>
+     Real-vaqt kuzatuv, buzilishlar nazorati va xavfsiz autentifikatsiya.</p>
+  <div class="hero-btns">
+    <a href="#architecture" class="btn-primary">Arxitekturani Ko'rish</a>
+    <a href="#flow" class="btn-outline">So'rov Oqimi</a>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="num">6</div><div class="lbl">Docker Servis</div></div>
+    <div class="hero-stat"><div class="num">9</div><div class="lbl">Domain Model</div></div>
+    <div class="hero-stat"><div class="num">6</div><div class="lbl">Controller</div></div>
+    <div class="hero-stat"><div class="num">128</div><div class="lbl">Float Yuz Vektori</div></div>
+    <div class="hero-stat"><div class="num">5</div><div class="lbl">Buzilish Limiti</div></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════
+     ARCHITECTURE
+═══════════════════════════════════════════ -->
+<section id="architecture" class="reveal">
+  <div class="sec-tag">Arxitektura</div>
+  <h2 class="sec-title">Tizim Arxitekturasi</h2>
+  <p class="sec-sub">Monolitik ASP.NET Core 9 MVC ilovasi Docker Compose orqali boshqariladi.
+     Barcha servislar bitta tarmoqda izole qilingan.</p>
+
+  <!-- High-level diagram -->
+  <div class="arch-diagram">
+    <div style="text-align:center;font-size:.75rem;color:var(--muted2);margin-bottom:1.5rem;text-transform:uppercase;letter-spacing:.08em">Yuqori darajali tizim diagrammasi</div>
+
+    <!-- Browser row -->
+    <div class="arch-row" style="justify-content:center;margin-bottom:1rem">
+      <div class="arch-box purple">
+        🌐 Brauzer
+        <div class="sub">React / HTML + JS</div>
+      </div>
+    </div>
+    <div class="arch-arrow v">↓</div>
+
+    <!-- Web App -->
+    <div class="arch-row" style="justify-content:center;margin-bottom:1rem">
+      <div class="arch-box purple" style="min-width:200px">
+        🖥 ASP.NET Core 9 MVC
+        <div class="sub">exampro-web · :8080</div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:center;gap:3rem;margin-bottom:.5rem">
+      <span class="arch-arrow" style="transform:rotate(45deg)">↓</span>
+      <span class="arch-arrow">↓</span>
+      <span class="arch-arrow" style="transform:rotate(-45deg)">↓</span>
+    </div>
+
+    <!-- Data layer -->
+    <div class="arch-row" style="gap:1rem;margin-bottom:1.25rem">
+      <div class="arch-box green">
+        🐘 PostgreSQL 16
+        <div class="sub">exampro-postgres · :5432</div>
+      </div>
+      <div class="arch-box red">
+        ⚡ Redis 7
+        <div class="sub">exampro-redis · :6379</div>
+      </div>
+    </div>
+
+    <div style="border-top:1px dashed var(--border2);padding-top:1.25rem;margin-top:.5rem">
+      <div style="text-align:center;font-size:.7rem;color:var(--muted2);margin-bottom:1rem;text-transform:uppercase;letter-spacing:.08em">Dev/Ops Servislari</div>
+      <div class="arch-row" style="gap:1rem;justify-content:center">
+        <div class="arch-box amber">
+          📊 Seq
+          <div class="sub">Structured Logs · :5341</div>
+        </div>
+        <div class="arch-box cyan">
+          📧 MailHog
+          <div class="sub">Email Dev · :8025</div>
+        </div>
+        <div class="arch-box" style="border-color:rgba(236,72,153,.4)">
+          🗄 pgAdmin
+          <div class="sub">DB UI · :5050</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Services detail cards -->
+  <div class="grid-2" style="margin-top:2rem">
+    <div class="card">
+      <div class="card-title">🖥 exampro-web <span class="badge">ASP.NET Core 9</span></div>
+      <div class="card-body" style="margin-bottom:.75rem">
+        Asosiy ilova. MVC + Razor Views, SignalR Hub, Identity auth, EF Core 9 ORM.
+        <br>face-api.js bilan brauzerda yuz tanish ishlaydi.
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:.4rem">
+        <span class="badge cyan">:8080</span>
+        <span class="badge green">Health check</span>
+        <span class="badge amber">Redis sessiya</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🐘 exampro-postgres <span class="badge green">PostgreSQL 16</span></div>
+      <div class="card-body" style="margin-bottom:.75rem">
+        Asosiy ma'lumotlar bazasi. 9 ta domain modeli, EF Core Migrations.
+        postgres_data volume da doimiy saqlanadi.
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:.4rem">
+        <span class="badge cyan">:5432</span>
+        <span class="badge">pg_isready healthcheck</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">⚡ exampro-redis <span class="badge red">Redis 7</span></div>
+      <div class="card-body" style="margin-bottom:.75rem">
+        Sessiya keshi va SignalR backplane. Parol himoyasi bilan, appendonly rejimida.
+        Ekzamen holati va vaqt sinxronizatsiyasi uchun ishlatiladi.
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:.4rem">
+        <span class="badge cyan">:6379</span>
+        <span class="badge amber">requirepass</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📊 exampro-seq <span class="badge amber">Structured Logs</span></div>
+      <div class="card-body" style="margin-bottom:.75rem">
+        Serilog orqali barcha HTTP so'rovlar, xatolar va biznes hodisalar yoziladi.
+        SEQ_FIRSTRUN_NOAUTHENTICATION rejimida ishga tushadi.
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:.4rem">
+        <span class="badge cyan">:5341 UI</span>
+        <span class="badge">:80 ingest</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📧 exampro-mailhog <span class="badge cyan">SMTP Mock</span></div>
+      <div class="card-body" style="margin-bottom:.75rem">
+        Development uchun email server. Ro'yxatdan o'tishda xush kelibsiz xati
+        va boshqa transaksion emaillarni ushlaydi.
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:.4rem">
+        <span class="badge">:1025 SMTP</span>
+        <span class="badge cyan">:8025 UI</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">🗄 exampro-pgadmin <span class="badge pink">DB Admin</span></div>
+      <div class="card-body" style="margin-bottom:.75rem">
+        PostgreSQL ma'lumotlar bazasini vizual boshqarish uchun pgAdmin 4.
+        Server rejimida ishlamaydi (development qulay uchun).
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:.4rem">
+        <span class="badge cyan">:5050</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Docker Compose services table -->
+  <h3 style="font-size:1.15rem;font-weight:700;margin:2.5rem 0 1rem;display:flex;align-items:center;gap:.5rem">
+    <span style="background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent">Docker Compose</span>
+    Servislar
+  </h3>
+  <div class="arch-diagram" style="padding:0;overflow:hidden">
+    <table class="service-table">
+      <thead>
+        <tr><th>Servis</th><th>Image</th><th>Port(lar)</th><th>Holat</th><th>Bog'liqlik</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="dot purple"></span><strong>web</strong></td>
+          <td style="color:var(--muted);font-family:monospace;font-size:.8rem">exampro-web:latest</td>
+          <td><span class="badge cyan">8080</span></td>
+          <td><span class="badge green">✓ Healthy</span></td>
+          <td style="color:var(--muted2);font-size:.8rem">postgres, redis</td>
+        </tr>
+        <tr>
+          <td><span class="dot green"></span><strong>postgres</strong></td>
+          <td style="color:var(--muted);font-family:monospace;font-size:.8rem">postgres:16-alpine</td>
+          <td><span class="badge cyan">5432</span></td>
+          <td><span class="badge green">✓ Healthy</span></td>
+          <td style="color:var(--muted2);font-size:.8rem">—</td>
+        </tr>
+        <tr>
+          <td><span class="dot red"></span><strong>redis</strong></td>
+          <td style="color:var(--muted);font-family:monospace;font-size:.8rem">redis:7-alpine</td>
+          <td><span class="badge cyan">6379</span></td>
+          <td><span class="badge green">✓ Healthy</span></td>
+          <td style="color:var(--muted2);font-size:.8rem">—</td>
+        </tr>
+        <tr>
+          <td><span class="dot amber"></span><strong>seq</strong></td>
+          <td style="color:var(--muted);font-family:monospace;font-size:.8rem">datalust/seq:latest</td>
+          <td><span class="badge cyan">5341</span></td>
+          <td><span class="badge green">✓ Running</span></td>
+          <td style="color:var(--muted2);font-size:.8rem">—</td>
+        </tr>
+        <tr>
+          <td><span class="dot cyan"></span><strong>mailhog</strong></td>
+          <td style="color:var(--muted);font-family:monospace;font-size:.8rem">mailhog/mailhog:latest</td>
+          <td><span class="badge cyan">1025</span> <span class="badge">8025</span></td>
+          <td><span class="badge green">✓ Running</span></td>
+          <td style="color:var(--muted2);font-size:.8rem">—</td>
+        </tr>
+        <tr>
+          <td><span class="dot purple"></span><strong>pgadmin</strong></td>
+          <td style="color:var(--muted);font-family:monospace;font-size:.8rem">dpage/pgadmin4:latest</td>
+          <td><span class="badge cyan">5050</span></td>
+          <td><span class="badge green">✓ Running</span></td>
+          <td style="color:var(--muted2);font-size:.8rem">postgres</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════
+     REQUEST FLOW
+═══════════════════════════════════════════ -->
+<section id="flow" class="reveal">
+  <div class="sec-tag">So'rov Oqimi</div>
+  <h2 class="sec-title">So'rov Oqimi</h2>
+  <p class="sec-sub">Foydalanuvchi ro'yxatdan o'tishidan boshlab ekzamen topshirgungacha
+     butun tizim bo'ylab so'rovlar qanday harakat qilishini kuzating.</p>
+
+  <!-- Actor row -->
+  <div class="flow-actors">
+    <div class="flow-actor"><div class="icon">🌐</div>Brauzer</div>
+    <div class="flow-actor"><div class="icon">🎮</div>Controller</div>
+    <div class="flow-actor"><div class="icon">🔐</div>Identity</div>
+    <div class="flow-actor"><div class="icon">😊</div>FaceService</div>
+    <div class="flow-actor"><div class="icon">💾</div>EF Core</div>
+    <div class="flow-actor"><div class="icon">🐘</div>PostgreSQL</div>
+    <div class="flow-actor"><div class="icon">⚡</div>Redis</div>
+    <div class="flow-actor"><div class="icon">🔌</div>SignalR</div>
+  </div>
+
+  <!-- Steps -->
+  <div class="flow-container">
+
+    <!-- STEP 1 -->
+    <div class="flow-step active" onclick="activateStep(this)">
+      <div class="flow-step-num">1</div>
+      <div class="flow-step-body">
+        <h4>Foydalanuvchi Ro'yxatdan O'tish</h4>
+        <p>Brauzer 3 bosqichli wizard orqali ism, parol va yuz rasmini to'ldiradi.
+           face-api.js 5 ta kadr yig'ib 128-o'lchamli vektor hosil qiladi.</p>
+        <div class="flow-code">POST /Account/Register
+Content-Type: application/x-www-form-urlencoded
+
+FirstName=Ali&amp;LastName=Karimov&amp;Email=ali@exampro.uz
+&amp;Password=Test@12345&amp;FaceDescriptor=[0.12,-0.34,...]</div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="flow-step" onclick="activateStep(this)">
+      <div class="flow-step-num">2</div>
+      <div class="flow-step-body">
+        <h4>AccountController → UserManager</h4>
+        <p>FaceDescriptor bo'sh bo'lsa so'rov rad etiladi. ASP.NET Identity yangi foydalanuvchi
+           yaratadi va "Student" roliga qo'shadi.</p>
+        <div class="flow-code">var user = new ApplicationUser { ... };
+await _users.CreateAsync(user, m.Password);
+await _users.AddToRoleAsync(user, "Student");
+var faceOk = await _face.RegisterDescriptorAsync(user.Id, m.FaceDescriptor);</div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="flow-step" onclick="activateStep(this)">
+      <div class="flow-step-num">3</div>
+      <div class="flow-step-body">
+        <h4>FaceService → PostgreSQL</h4>
+        <p>Yuz vektori float[] massiviga parse qilinadi, FaceDescriptors jadvaliga saqlanadi.
+           ApplicationUser.FaceDescriptorData ham yangilanadi (ekzamen vaqtida tez o'qish uchun).</p>
+        <div class="flow-code">_db.FaceDescriptors.Add(new FaceDescriptor {
+    UserId = userId,
+    DescriptorData = JsonSerializer.Serialize(arr),
+    IsActive = true
+});
+user.FaceDescriptorData = JsonSerializer.Serialize(arr);
+user.IsFaceRegistered = true;</div>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="flow-step" onclick="activateStep(this)">
+      <div class="flow-step-num">4</div>
+      <div class="flow-step-body">
+        <h4>Yuz ID bilan Login</h4>
+        <p>Login sahifasida "Yuz ID" tabini tanlab, kameraga qarab tugmani bosadi.
+           face-api.js 3 ta kadr o'rtachasini oladi va serverga yuboradi.</p>
+        <div class="flow-code">POST /Account/FaceLogin (JSON)
+
+{ "email": "ali@exampro.uz",
+  "faceDescriptor": "[0.11,-0.35,...]" }
+
+// Email bo'sh bo'lsa barcha foydalanuvchilar bo'yicha qidiradi</div>
+      </div>
+    </div>
+
+    <!-- STEP 5 -->
+    <div class="flow-step" onclick="activateStep(this)">
+      <div class="flow-step-num">5</div>
+      <div class="flow-step-body">
+        <h4>Evklid Masofasi Tekshiruvi</h4>
+        <p>Saqlangan va yangi vektorlar orasidagi masofa hisoblanadi. 0.55 dan kichik bo'lsa
+           mos kelgan hisoblanadi va session cookie beriladi.</p>
+        <div class="flow-code">// FaceService.Distance()
+double sum = 0;
+for (int i = 0; i &lt; a.Length; i++) {
+    var diff = a[i] - b[i];
+    sum += diff * diff;
+}
+return Math.Sqrt(sum); // &lt; 0.55 → match ✓</div>
+      </div>
+    </div>
+
+    <!-- STEP 6 -->
+    <div class="flow-step" onclick="activateStep(this)">
+      <div class="flow-step-num">6</div>
+      <div class="flow-step-body">
+        <h4>Ekzamen Boshlash</h4>
+        <p>Talaba testni boshlaydi. ExamController yangi ExamSession yaratadi,
+           foydalanuvchining yuz vektori JavaScript-ga xavfsiz uzatiladi.</p>
+        <div class="flow-code">// Take.cshtml
+window.epExamData = {
+    sessionId: "@Model.SessionId",
+    faceDescriptor: @Html.Raw(Model.UserFaceDescriptor ?? "null"),
+    faceThreshold: @Model.FaceThreshold,
+    maxViolations: @Model.MaxViolations
+};</div>
+      </div>
+    </div>
+
+    <!-- STEP 7 -->
+    <div class="flow-step" onclick="activateStep(this)">
+      <div class="flow-step-num">7</div>
+      <div class="flow-step-body">
+        <h4>Ekzamen Vaqtida Real-Vaqt Nazorat</h4>
+        <p>Har 5 soniyada kameradan yuz aniqlanadi. Bir nechta yuz, yuz yo'qligi yoki
+           boshqa odam aniqlansa SignalR orqali server xabardor qilinadi.</p>
+        <div class="flow-code">// exam-take.js (har 5s)
+const faces = await window.epFace.detectAllDescriptors(video);
+if (faces.length === 0)  → ReportViolation("FaceNotDetected")
+if (faces.length > 1)   → ReportViolation("MultipleFaces")
+// Ro'yxatdagi yuz bilan taqqoslash:
+const {match, distance} = verify(live, stored, threshold);
+if (!match) → ReportViolation("FaceNotDetected", "mismatch")</div>
+      </div>
+    </div>
+
+    <!-- STEP 8 -->
+    <div class="flow-step" onclick="activateStep(this)">
+      <div class="flow-step-num">8</div>
+      <div class="flow-step-body">
+        <h4>SignalR Hub → Buzilish Nazorati</h4>
+        <p>ViolationService buzilishni yozadi va umumiy sonni qaytaradi.
+           5 ta buzilishdan so'ng server ekzameni avtomatik tugatadi.</p>
+        <div class="flow-code">// ExamHub.ReportViolation()
+var (log, total, limit) = await _viol.LogAsync(sessionId, type, data);
+if (total >= limit) {
+    await _exam.ForceSubmitAsync(sessionId);
+    await Clients.Caller.SendAsync("ForceSubmit",
+        $"Buzilishlar limiti oshib ketdi ({total}/{limit}).");
+}
+return new { ok=true, total, limit, type };</div>
+      </div>
+    </div>
+
+    <!-- STEP 9 -->
+    <div class="flow-step" onclick="activateStep(this)">
+      <div class="flow-step-num">9</div>
+      <div class="flow-step-body">
+        <h4>Natija Saqlash va Ko'rsatish</h4>
+        <p>Test tugagach ExamService barcha javoblarni tekshiradi, ball hisoblaydi,
+           ExamResult jadvaliga yozadi va foydalanuvchini natija sahifasiga yo'naltiradi.</p>
+        <div class="flow-code">// ExamService.SubmitAsync()
+var correct = answers.Count(a => a.IsCorrect);
+var pct = (decimal)correct / total * 100;
+_db.ExamResults.Add(new ExamResult {
+    Score = score, Percentage = pct,
+    IsPassed = pct >= exam.PassingScore,
+    Grade = CalcGrade(pct), ...
+});
+GET /Exam/Result?sessionId=...</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════
+     LAYERS
+═══════════════════════════════════════════ -->
+<section id="layers" class="reveal">
+  <div class="sec-tag">Qatlamlar</div>
+  <h2 class="sec-title">Loyiha Qatlamlari</h2>
+  <p class="sec-sub">Monolitik arxitektura ichida mantiqiy ajratish — Controllers, Services, Domain Models, Data, Views.</p>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start" class="layers-wrap">
+    <div>
+      <div class="layer presentation">
+        <div class="layer-title" style="color:var(--amber)">🖥 Presentation Qatlami</div>
+        <div class="layer-desc">HTTP so'rovlarini qabul qiladi, modellarni validatsiya qiladi,
+           service qatlamiga delegatsiya qiladi va View qaytaradi.</div>
+        <div class="layer-files">Controllers/
+  AccountController.cs   ← Auth, Face login/register
+  ExamController.cs      ← Test boshlash, topshirish
+  AdminController.cs     ← Admin panel
+  DashboardController.cs ← Talaba paneli
+  ResultController.cs    ← Natijalar
+  HomeController.cs      ← Bosh sahifa</div>
+        <div class="layer-note">✦ Razor Views (.cshtml) — barcha UI o'zbek tilida</div>
+      </div>
+
+      <div class="layer application" style="margin-top:1rem">
+        <div class="layer-title" style="color:var(--cyan)">⚙️ Servis Qatlami</div>
+        <div class="layer-desc">Biznes logika. Controller-lar faqat servislarni chaqiradi,
+           hech qanday SQL yo EF Core to'g'ridan-to'g'ri yo'q.</div>
+        <div class="layer-files">Services/
+  ExamService.cs      ← Test boshlash/topshirish/hisoblash
+  FaceService.cs      ← Yuz vektori saqlash/tekshirish
+  ViolationService.cs ← Buzilishlar jurnali va limit
+  CacheService.cs     ← Redis kesh wrapper
+  EmailService.cs     ← Transaksion email (MailKit)
+  Settings.cs         ← Strongly-typed config</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="layer domain">
+        <div class="layer-title" style="color:var(--purple)">🏛 Domain Modellari</div>
+        <div class="layer-desc">Biznes ob'ektlari — EF Core orqali PostgreSQL-ga map qilinadi.</div>
+        <div class="layer-files">Models/Domain/
+  ApplicationUser.cs  ← Identity + yuz ma'lumoti
+  Exam.cs             ← Test
+  Question.cs         ← Savol (tartiblangan)
+  Answer.cs           ← Javob varianti
+  ExamSession.cs      ← Faol/tugagan sessiya
+  ExamResult.cs       ← Hisoblangan natija
+  UserAnswer.cs       ← Foydalanuvchi tanlovlari
+  FaceDescriptor.cs   ← 128-float yuz vektori
+  ViolationLog.cs     ← Buzilishlar jurnali
+  Category.cs         ← Test kategoriyasi</div>
+      </div>
+
+      <div class="layer infra" style="margin-top:1rem">
+        <div class="layer-title" style="color:var(--green)">🔧 Infratuzilma Qatlami</div>
+        <div class="layer-desc">EF Core DbContext, Migrations, Seed data, SignalR Hub, Middleware.</div>
+        <div class="layer-files">Data/
+  ApplicationDbContext.cs ← EF Core DbContext
+  Migrations/             ← Barcha migratsiyalar
+
+Hubs/
+  ExamHub.cs          ← SignalR real-vaqt hub
+
+Middleware/
+  ExceptionMiddleware ← Global xatolar
+
+wwwroot/js/
+  face-api.min.js     ← face-api.js kutubxonasi
+  face-recognition.js ← Yuz tanish wrapper
+  exam-take.js        ← Ekzamen sahifa logikasi
+  exam-security.js    ← Buzilish nazorati
+  exam-timer.js       ← Vaqt sinxronizatsiyasi</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dependency arrow -->
+  <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:1.25rem;margin-top:1.5rem;text-align:center">
+    <div style="font-size:.78rem;color:var(--muted2);margin-bottom:.75rem;text-transform:uppercase;letter-spacing:.08em">Qatlamlar orasidagi bog'liqlik</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap;font-size:.85rem;font-weight:600">
+      <span style="background:rgba(245,158,11,.15);color:var(--amber);padding:.35rem .85rem;border-radius:8px">Controllers</span>
+      <span style="color:var(--muted2)">→</span>
+      <span style="background:rgba(6,182,212,.15);color:var(--cyan);padding:.35rem .85rem;border-radius:8px">Services</span>
+      <span style="color:var(--muted2)">→</span>
+      <span style="background:rgba(16,185,129,.15);color:var(--green);padding:.35rem .85rem;border-radius:8px">DbContext</span>
+      <span style="color:var(--muted2)">→</span>
+      <span style="background:rgba(99,102,241,.15);color:var(--purple);padding:.35rem .85rem;border-radius:8px">PostgreSQL</span>
+    </div>
+    <div style="font-size:.75rem;color:var(--muted2);margin-top:.6rem">Controllers hech qachon DbContext ni to'g'ridan-to'g'ri chaqirmaydi</div>
+  </div>
+
+  <!-- File tree -->
+  <div class="arch-diagram" style="margin-top:1.5rem">
+    <div style="font-size:.75rem;color:var(--muted2);margin-bottom:1rem;text-transform:uppercase;letter-spacing:.08em">Fayl Strukturasi</div>
+    <pre style="font-family:'Courier New',monospace;font-size:.78rem;color:#94a3b8;line-height:1.7;overflow-x:auto">ExamPro/
+├── src/
+│   └── ExamPro.Web/
+│       ├── Controllers/           <span style="color:#6366f1">← HTTP qatlami (6 ta)</span>
+│       ├── Services/              <span style="color:#06b6d4">← Biznes logika (6 ta)</span>
+│       ├── Models/
+│       │   ├── Domain/            <span style="color:#10b981">← EF Core entities (10 ta)</span>
+│       │   └── ViewModels/        <span style="color:#f59e0b">← View uchun DTO-lar</span>
+│       ├── Data/                  <span style="color:#10b981">← DbContext + Migrations</span>
+│       ├── Hubs/                  <span style="color:#ec4899">← SignalR ExamHub</span>
+│       ├── Views/                 <span style="color:#f59e0b">← Razor Views (o'zbek tili)</span>
+│       │   ├── Account/           → Login, Register, AccessDenied
+│       │   ├── Admin/             → 8 ta admin sahifa
+│       │   ├── Dashboard/         → Talaba paneli
+│       │   ├── Exam/              → Index, Details, Take, Result, Certificate
+│       │   ├── Home/              → Index, Error
+│       │   ├── Result/            → Barcha natijalar
+│       │   └── Shared/            → _Layout, _ExamLayout
+│       └── wwwroot/
+│           ├── js/                <span style="color:#ec4899">← face-api.js + custom scripts</span>
+│           ├── css/               ← Stillar
+│           └── models/            ← face-api.js neural network fayllari
+├── docker-compose.yml             <span style="color:#06b6d4">← 6 ta servis</span>
+└── .env                           ← Maxfiy sozlamalar</pre>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════
+     DOMAIN MODEL
+═══════════════════════════════════════════ -->
+<section id="domain" class="reveal">
+  <div class="sec-tag">Domain Model</div>
+  <h2 class="sec-title">Domain Modellari</h2>
+  <p class="sec-sub">PostgreSQL jadvallariga map qilingan 10 ta entity — EF Core 9 orqali boshqariladi.</p>
+
+  <div class="entity-grid">
+    <div class="entity-card">
+      <div class="entity-header">👤 ApplicationUser</div>
+      <div class="entity-body">
+        <div class="entity-field"><span>Id</span><span class="type">Guid</span></div>
+        <div class="entity-field"><span>FirstName</span><span class="type">string</span></div>
+        <div class="entity-field"><span>LastName</span><span class="type">string</span></div>
+        <div class="entity-field"><span>Email</span><span class="type">string</span></div>
+        <div class="entity-field"><span>IsFaceRegistered</span><span class="type">bool</span></div>
+        <div class="entity-field"><span>FaceDescriptorData</span><span class="type">string?</span></div>
+        <div class="entity-field"><span>IsActive</span><span class="type">bool</span></div>
+        <div class="entity-field"><span>LastLoginAt</span><span class="type">DateTime?</span></div>
+      </div>
+    </div>
+    <div class="entity-card">
+      <div class="entity-header">📝 Exam</div>
+      <div class="entity-body">
+        <div class="entity-field"><span>Title</span><span class="type">string</span></div>
+        <div class="entity-field"><span>Description</span><span class="type">string</span></div>
+        <div class="entity-field"><span>DurationMinutes</span><span class="type">int</span></div>
+        <div class="entity-field"><span>PassingScore</span><span class="type">decimal</span></div>
+        <div class="entity-field"><span>AllowedAttempts</span><span class="type">int</span></div>
+        <div class="entity-field"><span>ShuffleQuestions</span><span class="type">bool</span></div>
+        <div class="entity-field"><span>IsPublished</span><span class="type">bool</span></div>
+        <div class="entity-field"><span>CategoryId</span><span class="type">Guid FK</span></div>
+      </div>
+    </div>
+    <div class="entity-card">
+      <div class="entity-header">❓ Question</div>
+      <div class="entity-body">
+        <div class="entity-field"><span>Text</span><span class="type">string</span></div>
+        <div class="entity-field"><span>Points</span><span class="type">int</span></div>
+        <div class="entity-field"><span>OrderIndex</span><span class="type">int</span></div>
+        <div class="entity-field"><span>Explanation</span><span class="type">string?</span></div>
+        <div class="entity-field"><span>ExamId</span><span class="type">Guid FK</span></div>
+      </div>
+    </div>
+    <div class="entity-card">
+      <div class="entity-header">✅ Answer</div>
+      <div class="entity-body">
+        <div class="entity-field"><span>Text</span><span class="type">string</span></div>
+        <div class="entity-field"><span>IsCorrect</span><span class="type">bool</span></div>
+        <div class="entity-field"><span>OrderIndex</span><span class="type">int</span></div>
+        <div class="entity-field"><span>QuestionId</span><span class="type">Guid FK</span></div>
+      </div>
+    </div>
+    <div class="entity-card">
+      <div class="entity-header">🎯 ExamSession</div>
+      <div class="entity-body">
+        <div class="entity-field"><span>StartedAt</span><span class="type">DateTime</span></div>
+        <div class="entity-field"><span>EndsAt</span><span class="type">DateTime</span></div>
+        <div class="entity-field"><span>Status</span><span class="type">enum</span></div>
+        <div class="entity-field"><span>TabSwitchCount</span><span class="type">int</span></div>
+        <div class="entity-field"><span>FaceMissingCount</span><span class="type">int</span></div>
+        <div class="entity-field"><span>UserId</span><span class="type">Guid FK</span></div>
+        <div class="entity-field"><span>ExamId</span><span class="type">Guid FK</span></div>
+      </div>
+    </div>
+    <div class="entity-card">
+      <div class="entity-header">🏆 ExamResult</div>
+      <div class="entity-body">
+        <div class="entity-field"><span>Score</span><span class="type">decimal</span></div>
+        <div class="entity-field"><span>Percentage</span><span class="type">decimal</span></div>
+        <div class="entity-field"><span>Grade</span><span class="type">string</span></div>
+        <div class="entity-field"><span>IsPassed</span><span class="type">bool</span></div>
+        <div class="entity-field"><span>CorrectAnswers</span><span class="type">int</span></div>
+        <div class="entity-field"><span>TimeTakenSeconds</span><span class="type">int</span></div>
+        <div class="entity-field"><span>CompletedAt</span><span class="type">DateTime</span></div>
+      </div>
+    </div>
+    <div class="entity-card">
+      <div class="entity-header">😊 FaceDescriptor</div>
+      <div class="entity-body">
+        <div class="entity-field"><span>DescriptorData</span><span class="type">string</span></div>
+        <div class="entity-field"><span>IsActive</span><span class="type">bool</span></div>
+        <div class="entity-field"><span>CreatedAt</span><span class="type">DateTime</span></div>
+        <div class="entity-field"><span>UserId</span><span class="type">Guid FK</span></div>
+        <div class="entity-field" style="color:var(--muted2);font-size:.75rem;margin-top:.35rem">
+          <span>128-float JSON array</span>
+        </div>
+      </div>
+    </div>
+    <div class="entity-card">
+      <div class="entity-header">⚠️ ViolationLog</div>
+      <div class="entity-body">
+        <div class="entity-field"><span>ViolationType</span><span class="type">enum</span></div>
+        <div class="entity-field"><span>OccurredAt</span><span class="type">DateTime</span></div>
+        <div class="entity-field"><span>AdditionalData</span><span class="type">string?</span></div>
+        <div class="entity-field"><span>ExamSessionId</span><span class="type">Guid FK</span></div>
+        <div class="entity-field"><span>UserId</span><span class="type">Guid FK</span></div>
+      </div>
+    </div>
+    <div class="entity-card">
+      <div class="entity-header">✏️ UserAnswer</div>
+      <div class="entity-body">
+        <div class="entity-field"><span>SelectedAnswers</span><span class="type">JSON</span></div>
+        <div class="entity-field"><span>IsCorrect</span><span class="type">bool</span></div>
+        <div class="entity-field"><span>SessionId</span><span class="type">Guid FK</span></div>
+        <div class="entity-field"><span>QuestionId</span><span class="type">Guid FK</span></div>
+      </div>
+    </div>
+    <div class="entity-card">
+      <div class="entity-header">🏷 Category</div>
+      <div class="entity-body">
+        <div class="entity-field"><span>Name</span><span class="type">string</span></div>
+        <div class="entity-field"><span>Color</span><span class="type">string</span></div>
+        <div class="entity-field"><span>IconClass</span><span class="type">string</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ER diagram simplified -->
+  <div class="arch-diagram" style="margin-top:1.5rem">
+    <div style="font-size:.75rem;color:var(--muted2);margin-bottom:1rem;text-transform:uppercase;letter-spacing:.08em">Asosiy bog'liqliklar</div>
+    <pre style="font-family:'Courier New',monospace;font-size:.78rem;color:#94a3b8;line-height:2;overflow-x:auto">Category ──── Exam ──┬── Question ──── Answer
+                     │
+                     └── ExamSession ──┬── ExamResult
+                                       ├── UserAnswer
+                                       └── ViolationLog
+
+ApplicationUser ─────── ExamSession
+             └────────── FaceDescriptor (1..n, IsActive)</pre>
+  </div>
+
+  <!-- Violation types -->
+  <h3 style="font-size:1.1rem;font-weight:700;margin:2rem 0 1rem;display:flex;align-items:center;gap:.5rem">
+    ⚠️ Buzilish Turlari (ViolationType enum)
+  </h3>
+  <div class="grid-3">
+    <div class="card"><div class="card-title">🔄 TabSwitch</div><div class="card-body">Tab yoki oyna almashtirildi. visibilitychange eventi.</div></div>
+    <div class="card"><div class="card-title">👁 FocusLoss</div><div class="card-body">Oyna fokusi yo'qoldi (blur). 1000ms debounce bilan.</div></div>
+    <div class="card"><div class="card-title">📺 FullscreenExit</div><div class="card-body">To'liq ekran rejimidan chiqildi.</div></div>
+    <div class="card"><div class="card-title">😶 FaceNotDetected</div><div class="card-body">Kamerada yuz topilmadi yoki boshqa odam aniqlandi.</div></div>
+    <div class="card"><div class="card-title">👥 MultipleFaces</div><div class="card-body">Kamerada bir nechta yuz aniqlandi.</div></div>
+    <div class="card"><div class="card-title">📋 CopyPaste</div><div class="card-body">Ctrl+C, Ctrl+V yoki right-click.</div></div>
+    <div class="card"><div class="card-title">⌨️ KeyboardShortcut</div><div class="card-body">Taqiqlangan klaviatura kombinatsiyasi.</div></div>
+    <div class="card" style="border-color:var(--border);background:rgba(239,68,68,.05)">
+      <div class="card-title" style="color:var(--red)">🚫 Limit: 5/5</div>
+      <div class="card-body">Umumiy buzilishlar 5 ga yetganda test <strong>avtomatik tugatiladi</strong>.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════
+     SIGNALR
+═══════════════════════════════════════════ -->
+<section id="signalr" class="reveal">
+  <div class="sec-tag">Real-Vaqt</div>
+  <h2 class="sec-title">SignalR ExamHub</h2>
+  <p class="sec-sub">WebSocket orqali ekzamen davomida server ↔ brauzer o'rtasida real-vaqt aloqa.
+     Admin jonli kuzatuv ham shu Hub orqali ishlaydi.</p>
+
+  <div class="grid-2">
+    <div>
+      <div style="font-size:.85rem;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.75rem">Client → Server (invoke)</div>
+
+      <div class="hub-event">
+        <span class="hub-dir server">SERVER</span>
+        <span class="hub-name">JoinExamSession</span>
+        <span class="hub-desc">Sessiyaga qo'shilish, LimitInfo yuboradi</span>
+      </div>
+      <div class="hub-event">
+        <span class="hub-dir server">SERVER</span>
+        <span class="hub-name">ReportViolation</span>
+        <span class="hub-desc">Buzilish yuborish → {total, limit} qaytaradi</span>
+      </div>
+      <div class="hub-event">
+        <span class="hub-dir server">SERVER</span>
+        <span class="hub-name">SubmitExam</span>
+        <span class="hub-desc">Testni topshirish</span>
+      </div>
+      <div class="hub-event">
+        <span class="hub-dir server">SERVER</span>
+        <span class="hub-name">UpdateProgress</span>
+        <span class="hub-desc">Savol indeksi va javoblar soni</span>
+      </div>
+      <div class="hub-event">
+        <span class="hub-dir server">SERVER</span>
+        <span class="hub-name">SyncTimer</span>
+        <span class="hub-desc">Qolgan vaqtni sinxronlashtirish</span>
+      </div>
+      <div class="hub-event">
+        <span class="hub-dir server">SERVER</span>
+        <span class="hub-name">AdminMonitor</span>
+        <span class="hub-desc">Admin guruhiga qo'shilish</span>
+      </div>
+    </div>
+
+    <div>
+      <div style="font-size:.85rem;font-weight:700;color:var(--muted2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.75rem">Server → Client (on)</div>
+
+      <div class="hub-event">
+        <span class="hub-dir client">CLIENT</span>
+        <span class="hub-name">LimitInfo</span>
+        <span class="hub-desc">{limit, current} — buzilish limiti</span>
+      </div>
+      <div class="hub-event">
+        <span class="hub-dir client">CLIENT</span>
+        <span class="hub-name">ForceSubmit</span>
+        <span class="hub-desc">Limit oshganda majburiy tugatish</span>
+      </div>
+      <div class="hub-event">
+        <span class="hub-dir client">CLIENT</span>
+        <span class="hub-name">TimerSync</span>
+        <span class="hub-desc">Qolgan soniyalar</span>
+      </div>
+      <div class="hub-event">
+        <span class="hub-dir client">CLIENT</span>
+        <span class="hub-name">StudentJoined</span>
+        <span class="hub-desc">Admin monitor uchun</span>
+      </div>
+      <div class="hub-event">
+        <span class="hub-dir client">CLIENT</span>
+        <span class="hub-name">ViolationDetected</span>
+        <span class="hub-desc">Admin monitor uchun</span>
+      </div>
+      <div class="hub-event">
+        <span class="hub-dir client">CLIENT</span>
+        <span class="hub-name">ExamCompleted</span>
+        <span class="hub-desc">Admin monitor uchun</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Face AI section -->
+  <h3 style="font-size:1.15rem;font-weight:700;margin:2.5rem 0 1rem">😊 Yuz Tanish Tizimi (face-api.js)</h3>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title">🔍 TinyFaceDetector</div>
+      <div class="card-body">inputSize: 416, scoreThreshold: 0.4. Kichik va tez model.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">🗺 faceLandmark68TinyNet</div>
+      <div class="card-body">68 ta yuz nuqtasini aniqlaydi — alignment uchun.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">🔢 faceRecognitionNet</div>
+      <div class="card-body">128-o'lchamli Evklid vektor chiqaradi.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">📊 captureMultiple()</div>
+      <div class="card-body">N ta kadr olib o'rtacha vektor hisoblaydi (register: 5, login: 3).</div>
+    </div>
+    <div class="card">
+      <div class="card-title">📏 Evklid Masofasi</div>
+      <div class="card-body">threshold = 0.55. Kichikroq → yaxshiroq mos kelish.</div>
+    </div>
+    <div class="card" style="border-color:rgba(16,185,129,.3)">
+      <div class="card-title" style="color:var(--green)">✓ Identifikatsiya</div>
+      <div class="card-body">Ekzamen vaqtida live yuz faqat ro'yxatdan o'tgan yuz bilan taqqoslanadi.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════
+     SECURITY
+═══════════════════════════════════════════ -->
+<section id="security" class="reveal">
+  <div class="sec-tag">Xavfsizlik</div>
+  <h2 class="sec-title">Xavfsizlik Sozlamalari</h2>
+  <p class="sec-sub">ASP.NET Core Identity, Cookie auth, Rate Limiting, AntiForgery, HTTPS va biometrik autentifikatsiya.</p>
+
+  <div class="sec-grid">
+    <div class="sec-item">
+      <div class="sec-icon">🔐</div>
+      <div>
+        <h4>ASP.NET Core Identity</h4>
+        <p>IdentityUser&lt;Guid&gt; asosida. Parol hashing (BCrypt), lockout on failure, rol asosida avtorizatsiya (Admin/Student).</p>
+      </div>
+    </div>
+    <div class="sec-item">
+      <div class="sec-icon">🍪</div>
+      <div>
+        <h4>Cookie Autentifikatsiya</h4>
+        <p>HttpOnly, Secure, SameSite=Lax. FaceVerified claim yuz bilan kirganda qo'shiladi.</p>
+      </div>
+    </div>
+    <div class="sec-item">
+      <div class="sec-icon">⏱</div>
+      <div>
+        <h4>Rate Limiting</h4>
+        <p>"login" policy: 5 urinish/daqiqa. "face" policy: alohida cheklash. OWASP brute-force himoya.</p>
+      </div>
+    </div>
+    <div class="sec-item">
+      <div class="sec-icon">🛡</div>
+      <div>
+        <h4>AntiForgery Token</h4>
+        <p>Barcha POST so'rovlarda [ValidateAntiForgeryToken]. CSRF hujumlardan himoya.</p>
+      </div>
+    </div>
+    <div class="sec-item">
+      <div class="sec-icon">😊</div>
+      <div>
+        <h4>Biometrik Autentifikatsiya</h4>
+        <p>Yuz vektori Evklid masofasi bilan taqqoslanadi. Ro'yxatdagi yuzdan boshqasi — test tugatiladi.</p>
+      </div>
+    </div>
+    <div class="sec-item">
+      <div class="sec-icon">🚫</div>
+      <div>
+        <h4>Buzilish Limitlash</h4>
+        <p>Server-authoritative nazorat. 5 ta buzilishdan so'ng SignalR orqali sessiya majburan tugatiladi.</p>
+      </div>
+    </div>
+    <div class="sec-item">
+      <div class="sec-icon">🔒</div>
+      <div>
+        <h4>Rol Asosida Kiruv</h4>
+        <p>[Authorize(Roles="Admin")] va [Authorize] atributlari. Admin panel faqat Admin roli uchun.</p>
+      </div>
+    </div>
+    <div class="sec-item">
+      <div class="sec-icon">📝</div>
+      <div>
+        <h4>Audit Log (Seq)</h4>
+        <p>Barcha HTTP so'rovlar, xatolar va muhim hodisalar Serilog + Seq orqali yoziladi.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════════════════════════════════════
+     TECHNOLOGIES
+═══════════════════════════════════════════ -->
+<section id="tech" class="reveal">
+  <div class="sec-tag">Texnologiyalar</div>
+  <h2 class="sec-title">Texnologiya Steki</h2>
+  <p class="sec-sub">Ishlab chiqarishga tayyorlik, xavfsizlik va modern developer experience uchun tanlangan texnologiyalar.</p>
+
+  <div class="tech-section-title">🖥 Backend</div>
+  <div class="tech-grid">
+    <div class="tech-item">
+      <div class="tech-icon">⚡</div>
+      <div class="tech-name">ASP.NET Core 9</div>
+      <div class="tech-cat">Backend Framework</div>
+    </div>
+    <div class="tech-item">
+      <div class="tech-icon">🗃</div>
+      <div class="tech-name">EF Core 9</div>
+      <div class="tech-cat">ORM</div>
+    </div>
+    <div class="tech-item">
+      <div class="tech-icon">🔐</div>
+      <div class="tech-name">ASP.NET Identity</div>
+      <div class="tech-cat">Autentifikatsiya</div>
+    </div>
+    <div class="tech-item">
+      <div class="tech-icon">🔌</div>
+      <div class="tech-name">SignalR</div>
+      <div class="tech-cat">Real-vaqt WebSocket</div>
+    </div>
+    <div class="tech-item">
+      <div class="tech-icon">📧</div>
+      <div class="tech-name">MailKit</div>
+      <div class="tech-cat">Email</div>
+    </div>
+    <div class="tech-item">
+      <div class="tech-icon">📊</div>
+      <div class="tech-name">Serilog</div>
+      <div class="tech-cat">Structured Logging</div>
+    </div>
+  </div>
+
+  <div class="tech-section-title">🌐 Frontend</div>
+  <div class="tech-grid">
+    <div class="tech-item">
+      <div class="tech-icon">📄</div>
+      <div class="tech-name">Razor Views</div>
+      <div class="tech-cat">Server-side UI</div>
+    </div>
+    <div class="tech-item">
+      <div class="tech-icon">🎨</div>
+      <div class="tech-name">Bootstrap 5</div>
+      <div class="tech-cat">CSS Framework</div>
+    </div>
+    <div class="tech-item">
+      <div class="tech-icon">😊</div>
+      <div class="tech-name">face-api.js</div>
+      <div class="tech-cat">Yuz Tanish AI</div>
+    </div>
+    <div class="tech-item">
+      <div class="tech-icon">🔔</div>
+      <div class="tech-name">SweetAlert2</div>
+      <div class="tech-cat">Modal Dialoglar</div>
+    </div>
+    <div class="tech-item">
+      <div class="tech-icon">📈</div>
+      <div class="tech-name">Chart.js</div>
+      <div class="tech-cat">Grafiklar</div>
+    </div>
+    <div class="tech-item">
+      <div class="tech-icon">🎉</div>
+      <div class="tech-name">canvas-confetti</div>
+      <div class="tech-cat">O'tish animatsiyasi</div>
+    </div>
+  </div>
+
+  <div class="tech-section-title">🗄 Ma'lumotlar Bazasi</div>
+  <div class="tech-grid">
+    <div class="tech-item">
+      <div class="tech-icon">🐘</div>
+      <div class="tech-name">PostgreSQL 16</div>
+      <div class="tech-cat">Asosiy DB</div>
+    </div>
+    <div class="tech-item">
+      <div class="tech-icon">⚡</div>
+      <div class="tech-name">Redis 7</div>
+      <div class="tech-cat">Kesh / Session</div>
+    </div>
+    <div class="tech-item">
+      <div class="tech-icon">🔌</div>
+      <div class="tech-name">Npgsql 9</div>
+      <div class="tech-cat">PostgreSQL Driver</div>
+    </div>
+  </div>
+
+  <div class="tech-section-title">🐳 Infratuzilma</div>
+  <div class="tech-grid">
+    <div class="tech-item">
+      <div class="tech-icon">🐳</div>
+      <div class="tech-name">Docker</div>
+      <div class="tech-cat">Konteynerizatsiya</div>
+    </div>
+    <div class="tech-item">
+      <div class="tech-icon">🔧</div>
+      <div class="tech-name">Docker Compose</div>
+      <div class="tech-cat">Orkestrasiya</div>
+    </div>
+    <div class="tech-item">
+      <div class="tech-icon">📊</div>
+      <div class="tech-name">Seq</div>
+      <div class="tech-cat">Log Monitoring</div>
+    </div>
+    <div class="tech-item">
+      <div class="tech-icon">📧</div>
+      <div class="tech-name">MailHog</div>
+      <div class="tech-cat">Dev Email Server</div>
+    </div>
+    <div class="tech-item">
+      <div class="tech-icon">🗄</div>
+      <div class="tech-name">pgAdmin 4</div>
+      <div class="tech-cat">DB Admin UI</div>
+    </div>
+  </div>
+
+  <!-- Face AI models -->
+  <div class="arch-diagram" style="margin-top:2rem">
+    <div style="font-size:.75rem;color:var(--muted2);margin-bottom:1rem;text-transform:uppercase;letter-spacing:.08em">face-api.js Neural Network Modellari (wwwroot/models/)</div>
+    <div class="grid-3">
+      <div>
+        <div style="font-size:.82rem;font-weight:700;color:var(--purple);margin-bottom:.35rem">🔍 Tiny Face Detector</div>
+        <div style="font-size:.78rem;color:var(--muted2)">tiny_face_detector_model-*<br>inputSize=416, score≥0.4</div>
+      </div>
+      <div>
+        <div style="font-size:.82rem;font-weight:700;color:var(--cyan);margin-bottom:.35rem">🗺 Face Landmark 68 Tiny</div>
+        <div style="font-size:.78rem;color:var(--muted2)">face_landmark_68_tiny_model-*<br>68 nuqta alignment</div>
+      </div>
+      <div>
+        <div style="font-size:.82rem;font-weight:700;color:var(--green);margin-bottom:.35rem">🔢 Face Recognition</div>
+        <div style="font-size:.78rem;color:var(--muted2)">face_recognition_model-*<br>128-float descriptor</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p><span>ExamPro</span> Texnik Arxitektura Namoyishi</p>
+  <p style="margin-top:.4rem">ASP.NET Core 9 · EF Core 9 · PostgreSQL 16 · Redis 7 · SignalR · face-api.js · Docker Compose</p>
+</footer>
+
+<script>
+  // Active nav on scroll
+  const sections = document.querySelectorAll('section[id], div[id="hero"]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(a => {
+          a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id);
+        });
+      }
+    });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  sections.forEach(s => obs.observe(s));
+
+  // Scroll reveal
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.07 });
+  document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+  // Flow steps
+  function activateStep(el) {
+    document.querySelectorAll('.flow-step').forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // Smooth scroll for nav
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const id = a.getAttribute('href').slice(1);
+      const el = document.getElementById(id);
+      if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+  });
+
+  // Counter animation
+  function animateCounters() {
+    document.querySelectorAll('.hero-stat .num').forEach(el => {
+      const target = parseFloat(el.textContent);
+      if (isNaN(target)) return;
+      let current = 0;
+      const step = target / 30;
+      const timer = setInterval(() => {
+        current = Math.min(current + step, target);
+        el.textContent = Number.isInteger(target) ? Math.round(current) : current.toFixed(0);
+        if (current >= target) clearInterval(timer);
+      }, 30);
+    });
+  }
+  setTimeout(animateCounters, 400);
+</script>
+
+</body>
+</html>

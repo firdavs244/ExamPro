@@ -1,0 +1,11 @@
+@{
+    ViewData["Title"] = "Xato"; var code = ViewData["Code"] ?? 500;
+}
+<div class="container py-5 text-center">
+    <h1
+        style="font-size:8rem; background: var(--grad-primary); -webkit-background-clip: text; background-clip: text; color: transparent;">
+        @code</h1>
+        <h3>Nimadir noto'g'ri ketdi</h3>
+        <p class="text-muted-2">Kutilmagan xato yuz berdi.</p>
+        <a class="ep-btn-primary" asp-controller="Home" asp-action="Index"><i class="fas fa-home"></i> Bosh sahifaga</a>
+    </div>

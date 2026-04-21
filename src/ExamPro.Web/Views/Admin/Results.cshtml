@@ -1,0 +1,39 @@
+@model List<ExamPro.Web.Models.Domain.ExamResult>
+@{
+    ViewData["Title"] = "Barcha natijalar";
+}
+
+<div class="container-fluid py-4">
+    <h2 class="fw-bold mb-3">Barcha natijalar</h2>
+    <div class="ep-card">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Talaba</th>
+                    <th>Test</th>
+                    <th>Ball</th>
+                    <th>Baho</th>
+                    <th>Holati</th>
+                    <th>Vaqt</th>
+                    <th>Sana</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>@r.User?.FullName</td>
+                        <td>@r.Exam?.Title</td>
+                        <td><strong>@r.Percentage%</strong></td>
+                        <td><span class="badge"
+                                      style="background:@(r.IsPassed ? "var(--c-success)" : "var(--c-danger)")">@r.Grade</span>
+                        </td>
+                        <td>@(r.IsPassed ? "O'tdi" : "O'ta olmadi")</td>
+                        <td>@(r.TimeTakenSeconds / 60) daq</td>
+                        <td class="text-muted-2 small">@r.CompletedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

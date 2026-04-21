@@ -1,0 +1,172 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Ro'yxatdan o'tish";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="ep-card">
+                <h3 class="fw-bold mb-1">ExamPro hisobini yarating</h3>
+                <p class="text-muted-2 mb-4">3 oddiy bosqich</p>
+
+                <div class="ep-stepper">
+                    <div class="step active" data-step="1"><i class="fas fa-user"></i>
+                        <div class="small mt-1">Shaxsiy</div>
+                    </div>
+                    <div class="step" data-step="2"><i class="fas fa-lock"></i>
+                        <div class="small mt-1">Parol</div>
+                    </div>
+                    <div class="step" data-step="3"><i class="fas fa-camera"></i>
+                        <div class="small mt-1">Yuz ID</div>
+                    </div>
+                </div>
+
+                <form id="regForm" asp-action="Register" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+                    <section data-step="1">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Ism</label>
+                                <input asp-for="FirstName" class="form-control" required />
+                                <span asp-validation-for="FirstName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Familiya</label>
+                                <input asp-for="LastName" class="form-control" required />
+                                <span asp-validation-for="LastName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email</label>
+                                <input asp-for="Email" type="email" class="form-control" required />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Tug'ilgan sana</label>
+                                <input asp-for="DateOfBirth" type="date" class="form-control" required />
+                            </div>
+                        </div>
+                    </section>
+
+                    <section data-step="2" hidden>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Parol</label>
+                                <input asp-for="Password" type="password" class="form-control" required />
+                                <small class="text-muted-2">Kamida 8 ta belgi, katta-kichik harf va raqam</small>
+                                <span asp-validation-for="Password" class="text-danger small d-block"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Parolni tasdiqlang</label>
+                                <input asp-for="ConfirmPassword" type="password" class="form-control" required />
+                                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section data-step="3" hidden>
+                        <p class="text-muted-2">Yuz profilingizni yaratish uchun 5 ta surat olamiz. Kameraga qarang va
+                            harakatlanmang.</p>
+                            <input asp-for="FaceDescriptor" type="hidden" id="faceDescriptorInput" />
+                            <div class="text-center">
+                                <div class="ep-camera mb-3" id="regCamera"><video id="regVideo" autoplay muted
+                                                                                      playsinline></video></div>
+                                    <div id="regStatus" class="text-muted-2 small mb-3">Kamera tayyorlanmoqda…</div>
+                                    <button id="captureBtn" type="button" class="ep-btn-outline" disabled><i
+                                        class="fas fa-camera"></i> Suratga olishni boshlash</button>
+                                    </div>
+                                </section>
+
+                                <div class="d-flex justify-content-between mt-4">
+                                    <button id="prevBtn" type="button" class="ep-btn-outline" hidden><i
+                                        class="fas fa-arrow-left"></i> Orqaga</button>
+                                        <div class="ms-auto">
+                                            <button id="nextBtn" type="button" class="ep-btn-primary">Keyingisi <i
+                                                class="fas fa-arrow-right"></i></button>
+                                                <button id="submitBtn" type="submit" class="ep-btn-primary" hidden><i
+                                                    class="fas fa-check"></i> Hisobni yaratish</button>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                    <p class="text-center text-muted-2 mt-3">Hisobingiz bormi? <a asp-action="Login">Kirish</a></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        @section Scripts {
+                            <script src="~/js/face-api.min.js"></script>
+                            <script src="~/js/face-recognition.js" asp-append-version="true"></script>
+                            <script>
+                                let step = 1;
+                                const sections = document.querySelectorAll('section[data-step]');
+                                const steps = document.querySelectorAll('.ep-stepper .step');
+                                const prev = document.getElementById('prevBtn');
+                                const next = document.getElementById('nextBtn');
+                                const submit = document.getElementById('submitBtn');
+
+                                function show(n) {
+                                step = n;
+                                sections.forEach(s => s.hidden = +s.dataset.step !== n);
+                                steps.forEach(s => {
+                                const i = +s.dataset.step;
+                                s.classList.toggle('active', i === n);
+                                s.classList.toggle('done', i < n);
+                                });
+                                prev.hidden = n === 1;
+                                next.hidden = n === 3;
+                                submit.hidden = n !== 3;
+                                if (n === 3) initCamera();
+                                }
+
+                                next.addEventListener('click', () => {
+                                const inputs = sections[step - 1].querySelectorAll('input[required]');
+                                for (const i of inputs) if (!i.checkValidity()) { i.reportValidity(); return; }
+                                show(step + 1);
+                                });
+                                prev.addEventListener('click', () => show(step - 1));
+
+                                let started = false;
+                                async function initCamera() {
+                                if (started) return; started = true;
+                                const status = document.getElementById('regStatus');
+                                const btn = document.getElementById('captureBtn');
+                                try {
+                                status.textContent = 'Modellar yuklanmoqda...';
+                                await window.epFace.loadModels();
+                                status.textContent = 'Kamera yoqilmoqda...';
+                                await window.epFace.startCamera(document.getElementById('regVideo'));
+                                status.textContent = '✓ Tayyor — "Suratga olishni boshlash" tugmasini bosing';
+                                btn.disabled = false;
+                                } catch (e) {
+                                status.textContent = 'Kamera xatosi: ' + (e.message || e);
+                                started = false;
+                                }
+                                }
+
+                                document.getElementById('captureBtn').addEventListener('click', async () => {
+                                const status = document.getElementById('regStatus');
+                                const btn = document.getElementById('captureBtn');
+                                btn.disabled = true;
+                                const desc = await window.epFace.captureMultiple(document.getElementById('regVideo'), 5, status);
+                                if (desc) {
+                                document.getElementById('faceDescriptorInput').value = JSON.stringify(desc);
+                                status.innerHTML = '<span style="color:var(--c-success)">✓ Yuz muvaffaqiyatli saqlandi!</span>';
+                                document.getElementById('regCamera').classList.add('detected');
+                                } else {
+                                status.textContent = 'Yuzni aniqlab bo\'lmadi — yorug\'lik yetarli ekanligini tekshiring va qayta urining';
+                                btn.disabled = false;
+                                }
+                                });
+
+                                document.getElementById('regForm').addEventListener('submit', (e) => {
+                                if (!document.getElementById('faceDescriptorInput').value) {
+                                e.preventDefault();
+                                alert('Yuz ID majburiy! Iltimos kameraga qarab "Suratga olishni boshlash" tugmasini bosing.');
+                                show(3);
+                                }
+                                });
+                            </script>
+                        }

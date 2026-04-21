@@ -1,0 +1,20 @@
+# Build artifacts
+bin/
+obj/
+*.user
+.vs/
+
+# Env
+.env
+!.env.example
+
+# Runtime
+src/ExamPro.Web/wwwroot/screenshots/
+src/ExamPro.Web/wwwroot/uploads/
+
+# Face-api models (downloaded via script, ~6 MB binary blobs)
+src/ExamPro.Web/wwwroot/models/
+
+# OS
+Thumbs.db
+.DS_Store

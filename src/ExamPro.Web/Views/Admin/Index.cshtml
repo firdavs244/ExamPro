@@ -1,0 +1,118 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin paneli";
+}
+
+<div class="container-fluid py-4">
+    <h2 class="fw-bold mb-4"><i class="fas fa-shield-alt"></i> Admin paneli</h2>
+
+    <div class="row g-3 mb-4">
+        @foreach (var (icon, label, val, color) in new (string, string, object, string)[] {
+            ("fas fa-users", "Foydalanuvchilar", Model.TotalUsers, "linear-gradient(135deg,#6366f1,#8b5cf6)"),
+            ("fas fa-clipboard-list", "Testlar", Model.TotalExams, "linear-gradient(135deg,#06b6d4,#6366f1)"),
+            ("fas fa-calendar-day", "Bugungi testlar", Model.ExamsToday, "linear-gradient(135deg,#10b981,#06b6d4)"),
+            ("fas fa-percent", "O'rtacha ball", $"{Model.AverageScore}%", "linear-gradient(135deg,#f59e0b,#ef4444)"),
+            ("fas fa-bolt", "Hozir faol", Model.ActiveSessions, "linear-gradient(135deg,#8b5cf6,#ec4899)"),
+            ("fas fa-exclamation-triangle", "Bugungi buzilishlar", Model.ViolationsToday,
+      "linear-gradient(135deg,#ef4444,#f59e0b)")
+        })
+        {
+            <div class="col-md-4 col-lg-2">
+                <div class="ep-tile">
+                    <div class="icon" style="background:@color"><i class="@icon"></i></div>
+                    <div class="num counter-up" data-counter="@val">@val</div>
+                    <div class="label">@label</div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="ep-card">
+                <h6 class="fw-bold"><i class="fas fa-chart-line"></i> Urinishlar (so'nggi 30 kun)</h6><canvas
+                id="trendChart" height="100"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="ep-card">
+                <h6 class="fw-bold"><i class="fas fa-chart-pie"></i> Kategoriyalar bo'yicha</h6><canvas
+                id="categoryChart" height="220"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="ep-card">
+                <h6 class="fw-bold"><i class="fas fa-chart-bar"></i> Ball taqsimoti</h6><canvas id="scoreChart"
+                                                                                                height="160"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="ep-card">
+                <h6 class="fw-bold"><i class="fas fa-users"></i> Faol foydalanuvchilar (so'nggi 7 kun)</h6><canvas
+                id="activeChart" height="160"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="ep-card mt-4">
+        <h6 class="fw-bold mb-3"><i class="fas fa-bell"></i> So'nggi faollik</h6>
+        @if (!Model.RecentActivity.Any())
+        {
+            <p class="text-muted-2 mb-0">Hozircha faollik yo'q.</p>
+        }
+        @foreach (var a in Model.RecentActivity)
+        {
+            <div class="d-flex align-items-center gap-3 py-2 border-bottom border-secondary">
+                <div
+                    style="width:40px;height:40px;border-radius:10px;background:@a.Color;display:flex;align-items:center;justify-content:center;color:white;">
+                    <i class="@a.Icon"></i>
+                </div>
+                <div class="flex-grow-1">@a.Description</div>
+                <small class="text-muted-2">@a.At.ToString("MM-dd HH:mm")</small>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const trend = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.AttemptsTrend));
+        const cats = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CategoryDistribution));
+        const scores = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ScoreDistribution));
+        const active = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ActiveUsersTrend));
+        const tickColor = '#94a3b8'; const grid = 'rgba(148,163,184,.1)';
+        const baseOpts = {
+            responsive: true, plugins: { legend: { labels: { color: tickColor } } },
+            scales: { x: { ticks: { color: tickColor }, grid: { color: grid } }, y: { ticks: { color: tickColor }, grid: { color: grid } } }
+        };
+
+        new Chart(document.getElementById('trendChart'), {
+            type: 'line', data: {
+                labels: trend.map(x => x.label),
+                datasets: [{ label: 'Urinishlar', data: trend.map(x => x.value), borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,.2)', fill: true, tension: .3 }]
+            },
+            options: baseOpts
+        });
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'doughnut', data: {
+                labels: cats.map(x => x.label),
+                datasets: [{ data: cats.map(x => x.value), backgroundColor: ['#6366f1', '#8b5cf6', '#06b6d4', '#10b981', '#f59e0b', '#ef4444', '#3b82f6', '#84cc16'] }]
+            },
+            options: { responsive: true, plugins: { legend: { labels: { color: tickColor } } } }
+        });
+        new Chart(document.getElementById('scoreChart'), {
+            type: 'bar', data: {
+                labels: scores.map(x => x.label),
+                datasets: [{ label: 'Talabalar', data: scores.map(x => x.value), backgroundColor: '#8b5cf6' }]
+            },
+            options: baseOpts
+        });
+        new Chart(document.getElementById('activeChart'), {
+            type: 'line', data: {
+                labels: active.map(x => x.label),
+                datasets: [{ label: 'Foydalanuvchilar', data: active.map(x => x.value), borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,.2)', fill: true, tension: .3 }]
+            },
+            options: baseOpts
+        });
+    </script>
+}

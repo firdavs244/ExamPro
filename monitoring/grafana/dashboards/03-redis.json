@@ -1,0 +1,66 @@
+{
+  "annotations": {"list": []},
+  "editable": true,
+  "graphTooltip": 1,
+  "panels": [
+    {"type": "stat", "title": "Redis Up", "id": 1, "gridPos": {"h": 4, "w": 4, "x": 0, "y": 0},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "redis_up", "refId": "A"}],
+     "fieldConfig": {"defaults": {"mappings": [{"type": "value", "options": {"0": {"text": "DOWN"}, "1": {"text": "UP"}}}], "thresholds": {"mode": "absolute", "steps": [{"color": "red"}, {"color": "green", "value": 1}]}}}},
+
+    {"type": "stat", "title": "Connected Clients", "id": 2, "gridPos": {"h": 4, "w": 5, "x": 4, "y": 0},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "redis_connected_clients", "refId": "A"}]},
+
+    {"type": "stat", "title": "Used Memory", "id": 3, "gridPos": {"h": 4, "w": 5, "x": 9, "y": 0},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "redis_memory_used_bytes", "refId": "A"}],
+     "fieldConfig": {"defaults": {"unit": "bytes"}}},
+
+    {"type": "stat", "title": "Hit Ratio", "id": 4, "gridPos": {"h": 4, "w": 5, "x": 14, "y": 0},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "rate(redis_keyspace_hits_total[5m]) / (rate(redis_keyspace_hits_total[5m]) + rate(redis_keyspace_misses_total[5m]))", "refId": "A"}],
+     "fieldConfig": {"defaults": {"unit": "percentunit", "decimals": 4}}},
+
+    {"type": "stat", "title": "Total Keys", "id": 5, "gridPos": {"h": 4, "w": 5, "x": 19, "y": 0},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "sum(redis_db_keys)", "refId": "A"}]},
+
+    {"type": "timeseries", "title": "Commands / sec", "id": 10, "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "rate(redis_commands_processed_total[1m])", "legendFormat": "ops", "refId": "A"}]},
+
+    {"type": "timeseries", "title": "Memory usage", "id": 11, "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [
+       {"expr": "redis_memory_used_bytes", "legendFormat": "used", "refId": "A"},
+       {"expr": "redis_memory_used_rss_bytes", "legendFormat": "rss", "refId": "B"}
+     ],
+     "fieldConfig": {"defaults": {"unit": "bytes"}}},
+
+    {"type": "timeseries", "title": "Hit vs Miss / sec", "id": 12, "gridPos": {"h": 8, "w": 12, "x": 0, "y": 12},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [
+       {"expr": "rate(redis_keyspace_hits_total[1m])", "legendFormat": "hits", "refId": "A"},
+       {"expr": "rate(redis_keyspace_misses_total[1m])", "legendFormat": "misses", "refId": "B"}
+     ]},
+
+    {"type": "timeseries", "title": "Network I/O", "id": 13, "gridPos": {"h": 8, "w": 12, "x": 12, "y": 12},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [
+       {"expr": "rate(redis_net_input_bytes_total[1m])", "legendFormat": "in", "refId": "A"},
+       {"expr": "rate(redis_net_output_bytes_total[1m])", "legendFormat": "out", "refId": "B"}
+     ],
+     "fieldConfig": {"defaults": {"unit": "Bps"}}}
+  ],
+  "refresh": "15s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["exampro", "redis"],
+  "templating": {"list": []},
+  "time": {"from": "now-1h", "to": "now"},
+  "timezone": "browser",
+  "title": "ExamPro — Redis",
+  "uid": "exampro-redis",
+  "version": 1
+}

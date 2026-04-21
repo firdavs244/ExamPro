@@ -1,0 +1,51 @@
+@model List<ExamPro.Web.Models.Domain.Exam>
+@{
+    ViewData["Title"] = "Testlarni boshqarish";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between mb-3">
+        <h2 class="fw-bold">Testlar</h2>
+        <a class="ep-btn-primary" asp-action="EditExam"><i class="fas fa-plus"></i> Yangi test</a>
+    </div>
+    <div class="ep-card">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Nomi</th>
+                    <th>Kategoriya</th>
+                    <th>Davomiyligi</th>
+                    <th>Savollar</th>
+                    <th>O'tish</th>
+                    <th>Nashr etilgan</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model)
+                {
+                    <tr>
+                        <td><strong>@e.Title</strong></td>
+                        <td><span class="badge" style="background:@(e.Category?.Color)">@e.Category?.Name</span></td>
+                        <td>@e.DurationMinutes daq</td>
+                        <td>@e.TotalQuestions</td>
+                        <td>@e.PassingScore%</td>
+                        <td>@(e.IsPublished ? "✓" : "—")</td>
+                        <td>
+                            <a class="btn btn-sm ep-btn-outline" asp-action="EditExam" asp-route-id="@e.Id"><i
+                                class="fas fa-edit"></i></a>
+                                <a class="btn btn-sm ep-btn-outline" asp-action="Questions" asp-route-examId="@e.Id"><i
+                                    class="fas fa-question"></i> Savollar</a>
+                                    <form asp-action="DeleteExam" asp-route-id="@e.Id" method="post" class="d-inline"
+                                          onsubmit="return confirm('Bu testni o\u02bbchirilsinmi?')">
+                                        @Html.AntiForgeryToken()
+                                        <button class="btn btn-sm" style="color:var(--c-danger)"><i
+                                            class="fas fa-trash"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>

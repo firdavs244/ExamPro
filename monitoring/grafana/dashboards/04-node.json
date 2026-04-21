@@ -1,0 +1,70 @@
+{
+  "annotations": {"list": []},
+  "editable": true,
+  "graphTooltip": 1,
+  "panels": [
+    {"type": "stat", "title": "Host Up", "id": 1, "gridPos": {"h": 4, "w": 4, "x": 0, "y": 0},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "up{job=\"node-exporter\"}", "refId": "A"}],
+     "fieldConfig": {"defaults": {"mappings": [{"type": "value", "options": {"0": {"text": "DOWN"}, "1": {"text": "UP"}}}], "thresholds": {"mode": "absolute", "steps": [{"color": "red"}, {"color": "green", "value": 1}]}}}},
+
+    {"type": "stat", "title": "CPU Usage", "id": 2, "gridPos": {"h": 4, "w": 5, "x": 4, "y": 0},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "100 - (avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)", "refId": "A"}],
+     "fieldConfig": {"defaults": {"unit": "percent", "decimals": 1, "thresholds": {"mode": "absolute", "steps": [{"color": "green"}, {"color": "orange", "value": 70}, {"color": "red", "value": 85}]}}}},
+
+    {"type": "stat", "title": "Memory Used", "id": 3, "gridPos": {"h": 4, "w": 5, "x": 9, "y": 0},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "(1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100", "refId": "A"}],
+     "fieldConfig": {"defaults": {"unit": "percent", "decimals": 1, "thresholds": {"mode": "absolute", "steps": [{"color": "green"}, {"color": "orange", "value": 75}, {"color": "red", "value": 90}]}}}},
+
+    {"type": "stat", "title": "Disk Used (/)", "id": 4, "gridPos": {"h": 4, "w": 5, "x": 14, "y": 0},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "(1 - node_filesystem_avail_bytes{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{mountpoint=\"/\",fstype!~\"tmpfs|overlay\"}) * 100", "refId": "A"}],
+     "fieldConfig": {"defaults": {"unit": "percent", "decimals": 1, "thresholds": {"mode": "absolute", "steps": [{"color": "green"}, {"color": "orange", "value": 70}, {"color": "red", "value": 85}]}}}},
+
+    {"type": "stat", "title": "Load (1m)", "id": 5, "gridPos": {"h": 4, "w": 5, "x": 19, "y": 0},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "node_load1", "refId": "A"}]},
+
+    {"type": "timeseries", "title": "CPU usage by mode", "id": 10, "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "avg by(mode) (rate(node_cpu_seconds_total{mode!=\"idle\"}[1m]))", "legendFormat": "{{mode}}", "refId": "A"}],
+     "fieldConfig": {"defaults": {"unit": "percentunit", "custom": {"stacking": {"mode": "normal"}, "fillOpacity": 30}}}},
+
+    {"type": "timeseries", "title": "Memory", "id": 11, "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [
+       {"expr": "node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes", "legendFormat": "used", "refId": "A"},
+       {"expr": "node_memory_Cached_bytes + node_memory_Buffers_bytes", "legendFormat": "cache+buffers", "refId": "B"},
+       {"expr": "node_memory_MemAvailable_bytes", "legendFormat": "available", "refId": "C"}
+     ],
+     "fieldConfig": {"defaults": {"unit": "bytes"}}},
+
+    {"type": "timeseries", "title": "Disk I/O", "id": 12, "gridPos": {"h": 8, "w": 12, "x": 0, "y": 12},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [
+       {"expr": "rate(node_disk_read_bytes_total[1m])", "legendFormat": "{{device}} read", "refId": "A"},
+       {"expr": "rate(node_disk_written_bytes_total[1m])", "legendFormat": "{{device}} write", "refId": "B"}
+     ],
+     "fieldConfig": {"defaults": {"unit": "Bps"}}},
+
+    {"type": "timeseries", "title": "Network I/O", "id": 13, "gridPos": {"h": 8, "w": 12, "x": 12, "y": 12},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [
+       {"expr": "rate(node_network_receive_bytes_total{device!~\"lo|docker.*|veth.*|br-.*\"}[1m])", "legendFormat": "{{device}} in", "refId": "A"},
+       {"expr": "rate(node_network_transmit_bytes_total{device!~\"lo|docker.*|veth.*|br-.*\"}[1m])", "legendFormat": "{{device}} out", "refId": "B"}
+     ],
+     "fieldConfig": {"defaults": {"unit": "Bps"}}}
+  ],
+  "refresh": "15s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["exampro", "host", "node"],
+  "templating": {"list": []},
+  "time": {"from": "now-1h", "to": "now"},
+  "timezone": "browser",
+  "title": "ExamPro — Host (Node Exporter)",
+  "uid": "exampro-node",
+  "version": 1
+}

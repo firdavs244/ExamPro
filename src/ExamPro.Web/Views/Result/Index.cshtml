@@ -1,0 +1,47 @@
+@model List<ExamPro.Web.Models.Domain.ExamResult>
+@{
+    ViewData["Title"] = "Mening natijalarim";
+}
+
+<div class="container py-4">
+    <h2 class="fw-bold mb-4">Mening natijalarim</h2>
+    <div class="ep-card">
+        @if (!Model.Any())
+        {
+            <p class="text-muted-2 mb-0">Hali natijalar yo'q.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Test</th>
+                            <th>Ball</th>
+                            <th>Baho</th>
+                            <th>Holati</th>
+                            <th>Sana</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model)
+                        {
+                            <tr>
+                                <td>@r.Exam?.Title</td>
+                                <td><strong>@r.Percentage%</strong></td>
+                                <td><span class="badge"
+                                              style="background:@(r.IsPassed ? "var(--c-success)" : "var(--c-danger)")">@r.Grade</span>
+                                </td>
+                                <td>@(r.IsPassed ? "O'tdi" : "O'ta olmadi")</td>
+                                <td class="text-muted-2 small">@r.CompletedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td><a class="btn btn-sm ep-btn-outline" asp-controller="Exam" asp-action="Result"
+                                           asp-route-sessionId="@r.ExamSessionId">Ko'rish</a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>

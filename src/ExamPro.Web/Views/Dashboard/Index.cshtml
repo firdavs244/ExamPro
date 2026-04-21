@@ -1,0 +1,149 @@
+@model StudentDashboardViewModel
+@{
+    ViewData["Title"] = "Boshqaruv paneli";
+}
+
+<div class="container py-4">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h2 class="fw-bold mb-0">Xush kelibsiz, @Model.FullName 👋</h2>
+            <p class="text-muted-2 mb-0">O'rganish faoliyatingiz xulosasi</p>
+        </div>
+        <a class="ep-btn-primary" asp-controller="Exam" asp-action="Index"><i class="fas fa-play"></i> Test
+            topshirish</a>
+        </div>
+
+        <div class="row g-4 mb-4">
+            @foreach (var (icon, label, val, color) in new (string, string, object, string)[] {
+            ("fas fa-clipboard-check", "Topshirilgan testlar", Model.TotalExamsTaken,
+    "linear-gradient(135deg,#6366f1,#8b5cf6)"),
+            ("fas fa-percent", "O'rtacha ball", $"{Model.AverageScore}%", "linear-gradient(135deg,#06b6d4,#6366f1)"),
+            ("fas fa-trophy", "Eng yaxshi natija", $"{Model.BestScore}%", "linear-gradient(135deg,#10b981,#06b6d4)"),
+            ("fas fa-medal", "Reytingingiz", $"#{Model.Rank}", "linear-gradient(135deg,#f59e0b,#ef4444)")
+        })
+            {
+                <div class="col-md-6 col-lg-3">
+                    <div class="ep-tile">
+                        <div class="icon" style="background:@color"><i class="@icon"></i></div>
+                        <div class="num">@val</div>
+                        <div class="label">@label</div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="ep-card">
+                    <h5 class="fw-bold mb-3"><i class="fas fa-chart-line"></i> So'nggi natijalar grafigi</h5>
+                    @if (Model.PerformanceTrend.Any())
+                    {
+                        <canvas id="perfChart" height="120"></canvas>
+                    }
+                    else
+                    {
+
+                        <p class="text-muted-2">Grafikni ko'rish uchun kamida bitta testni topshiring.</p>
+                    }
+                </div>
+
+                <div class="ep-card mt-4">
+                    <h5 class="fw-bold mb-3"><i class="fas fa-history"></i> So'nggi natijalar</h5>
+                    @if (!Model.RecentResults.Any())
+                    {
+                        <p class="text-muted-2 mb-0">Hali natijalar yo'q.</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Test</th>
+                                        <th>Ball</th>
+                                        <th>Baho</th>
+                                        <th>Sana</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var r in Model.RecentResults)
+                                    {
+                                        <tr>
+                                            <td>@r.Exam?.Title</td>
+                                            <td><strong>@r.Percentage%</strong></td>
+                                            <td><span class="badge"
+                                                          style="background: @(r.IsPassed ? "var(--c-success)" : "var(--c-danger)")">@r.Grade</span>
+                                            </td>
+                                            <td class="text-muted-2 small">@r.CompletedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                                            <td><a class="btn btn-sm ep-btn-outline" asp-controller="Exam" asp-action="Result"
+                                                       asp-route-sessionId="@r.ExamSessionId">Ko'rish</a></td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="ep-card">
+                        <h5 class="fw-bold mb-3"><i class="fas fa-medal"></i> Yutuqlar</h5>
+                        <div class="d-flex flex-wrap gap-2">
+                            @if (!Model.Achievements.Any())
+                            {
+                                <p class="text-muted-2 mb-0">Yutuqlarni qo'lga kiritish uchun testlar topshiring.</p>
+                            }
+                            @foreach (var a in Model.Achievements)
+                            {
+                                <span class="badge"
+                                      style="background:var(--grad-primary); padding:.6rem 1rem; border-radius:999px;"><i
+                                    class="fas fa-star"></i> @a</span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="ep-card mt-4">
+                            <h5 class="fw-bold mb-3"><i class="fas fa-lightbulb"></i> Tavsiya etilgan testlar</h5>
+                            @foreach (var e in Model.RecommendedExams)
+                            {
+                                <a class="d-flex align-items-center gap-3 p-2 rounded text-decoration-none" asp-controller="Exam"
+                                       asp-action="Details" asp-route-id="@e.Id"
+                                       style="color:var(--c-text); border:1px solid var(--c-border); margin-bottom:.5rem;">
+                                    <div
+                                        style="width:40px;height:40px;border-radius:10px;background:@(e.Category?.Color ?? "#6366f1");display:flex;align-items:center;justify-content:center;color:white;">
+                                        <i class="@(e.Category?.IconClass ?? "fas fa-book")"></i>
+                                    </div>
+                                    <div class="flex-grow-1"><strong>@e.Title</strong><br><small class="text-muted-2">@e.DurationMinutes
+                                        daq · @e.TotalQuestions ta savol</small></div>
+                                        <i class="fas fa-arrow-right text-muted-2"></i>
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @section Scripts {
+                    <script>
+                        const trend = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.PerformanceTrend));
+                        if (trend.length) {
+                            new Chart(document.getElementById('perfChart'), {
+                                type: 'line',
+                                data: {
+                                    labels: trend.map(p => p.label),
+                                    datasets: [{
+                                        label: 'Ball %', data: trend.map(p => p.value),
+                                        borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,.2)',
+                                        fill: true, tension: .35, pointRadius: 5, pointBackgroundColor: '#fff'
+                                    }]
+                                },
+                                options: {
+                                    responsive: true, plugins: { legend: { labels: { color: '#94a3b8' } } },
+                                    scales: { x: { ticks: { color: '#94a3b8' } }, y: { ticks: { color: '#94a3b8' }, suggestedMin: 0, suggestedMax: 100 } }
+                                }
+                            });
+                        }
+                    </script>
+                }

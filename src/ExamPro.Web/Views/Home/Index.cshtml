@@ -1,0 +1,106 @@
+@{
+    ViewData["Title"] = "Bosh sahifa";
+}
+
+<section class="ep-hero">
+    <div class="ep-particles" aria-hidden="true">
+        @for (int i = 0; i < 18; i++)
+        {
+            <span
+            style="left:@(i*5+2)%; top:@((i*7)%100)%; animation-delay:@(i*-0.7)s; background: @( i%3==0 ? "#06b6d4" : i%3==1 ? "#8b5cf6" : "#6366f1" );"></span>
+        }
+    </div>
+    <div class="container position-relative">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <span class="badge bg-primary-subtle text-primary mb-3 animate__animated animate__fadeInDown">
+                    <i class="fas fa-bolt"></i> Yangi avlod imtihon tizimi
+                </span>
+                <h1 class="animate__animated animate__fadeInUp">
+                    ExamPro — Onlayn<br>imtihon tizimi
+                </h1>
+                <p class="lead animate__animated animate__fadeInUp animate__delay-1s">
+                    Yuz tanish orqali kirish, anti-cheat (algʻov-dalgʻovga qarshi), real vaqt monitoring va
+                    chiroyli analitika — bularning hammasi bitta tizimda.
+                </p>
+                <div class="d-flex gap-3 mt-4 animate__animated animate__fadeInUp animate__delay-2s">
+                    <a class="ep-btn-primary" asp-controller="Account" asp-action="Register"><i
+                        class="fas fa-rocket"></i> Boshlash</a>
+                        <a class="ep-btn-outline" asp-controller="Account" asp-action="Login"><i
+                            class="fas fa-sign-in-alt"></i> Kirish</a>
+                        </div>
+                    </div>
+                    <div class="col-lg-5 d-none d-lg-block">
+                        <div class="ep-glass p-5 text-center">
+                            <i class="fas fa-shield-alt"
+                               style="font-size:6rem; background: var(--grad-primary); -webkit-background-clip:text; background-clip:text; color:transparent;"></i>
+                            <h3 class="mt-3">Xavfsiz · Aqlli · Kengayuvchan</h3>
+                            <p class="text-muted-2 mb-0">Korporativ darajadagi imtihon tizimi</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="container py-5">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">Zamonaviy imtihonlar uchun</h2>
+                <p class="text-muted-2">Xavfsiz onlayn testlar uchun barcha kerakli imkoniyatlar</p>
+            </div>
+            <div class="row g-4">
+                @foreach (var (icon, title, desc, color) in new[] {
+            ("fas fa-camera", "Yuz tanish", "face-api.js asosida biometrik kirish va shaxsni real-time tekshirish",
+       "#6366f1"),
+            ("fas fa-eye", "Anti-cheat AI", "Tab almashtirish, toʻliq ekrandan chiqish va bir nechta yuzni real vaqtda aniqlaydi", "#8b5cf6"),
+            ("fas fa-bolt", "Real-vaqt monitoring", "Adminlar har bir aktiv testni SignalR orqali jonli kuzatadi",
+  "#06b6d4"),
+            ("fas fa-chart-line", "Aqlli analitika", "Ball taqsimoti, tendentsiyalar va kategoriyalar boʻyicha tahlil",
+   "#10b981"),
+            ("fas fa-lock", "Standart xavfsizlik", "Redis sessiyalari, rate-limiting, shifrlangan saqlash", "#f59e0b"),
+            ("fas fa-mobile-alt", "Goʻzal interfeys", "Glassmorphism qora mavzu, silliq animatsiyalar", "#ef4444")
+        })
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="ep-card h-100">
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <div
+                                    style="width:48px;height:48px;border-radius:12px;background:@color;display:flex;align-items:center;justify-content:center;color:white;font-size:1.4rem;">
+                                    <i class="@icon"></i>
+                                </div>
+                                <h5 class="mb-0">@title</h5>
+                            </div>
+                            <p class="text-muted-2 mb-0">@desc</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <section class="container py-5">
+            <div class="ep-glass p-5">
+                <div class="row text-center">
+                    <div class="col-md-3 ep-stat">
+                        <div class="num counter-up" data-counter="10000">0</div>
+                        <div class="label">Aktiv talabalar</div>
+                    </div>
+                    <div class="col-md-3 ep-stat">
+                        <div class="num counter-up" data-counter="850">0</div>
+                        <div class="label">Mavjud testlar</div>
+                    </div>
+                    <div class="col-md-3 ep-stat">
+                        <div class="num counter-up" data-counter="99">0</div>
+                        <div class="label">% Ishonchlilik</div>
+                    </div>
+                    <div class="col-md-3 ep-stat">
+                        <div class="num counter-up" data-counter="50000">0</div>
+                        <div class="label">Topshirilgan testlar</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="container py-5 text-center">
+            <h2 class="fw-bold mb-3">Boshlashga tayyormisiz?</h2>
+            <p class="text-muted-2 mb-4">Demoni sinab koʻring: <code>admin@@exampro.uz</code> / <code>Admin@@123456</code></p>
+            <a class="ep-btn-primary" asp-controller="Account" asp-action="Login"><i class="fas fa-play"></i> Demoni ochish</a>
+        </section>

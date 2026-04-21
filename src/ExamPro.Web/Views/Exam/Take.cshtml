@@ -1,0 +1,88 @@
+@model TakeExamViewModel
+@{ ViewData["Title"] = Model.Exam.Title; Layout = "_ExamLayout"; }
+
+<div class="ep-desktop-only-msg">
+    <i class="fas fa-desktop" style="font-size:4rem;color:var(--c-warning)"></i>
+    <h3 class="mt-3">Kompyuter kerak</h3>
+    <p class="text-muted-2">Iltimos, ushbu testni desktop brauzerda oching (≥1024 px kenglik).</p>
+</div>
+
+<form id="afForm" style="display:none">@Html.AntiForgeryToken()</form>
+
+<div class="ep-exam-shell ep-exam-only">
+    <aside class="ep-exam-side">
+        <h6 class="text-muted-2 mb-3">SAVOLLAR</h6>
+        <div class="ep-q-nav" id="qNav">
+            @for (int i = 0; i < Model.Questions.Count; i++)
+            {
+                <button type="button" data-idx="@i">@(i+1)</button>
+            }
+        </div>
+        <div class="mt-4 small text-muted-2">
+            <div><span style="display:inline-block;width:14px;height:14px;background:var(--c-dark-border);border-radius:3px;"></span> Koʻrilmagan</div>
+            <div><span style="display:inline-block;width:14px;height:14px;background:rgba(245,158,11,.3);border-radius:3px;"></span> Koʻrilgan</div>
+            <div><span style="display:inline-block;width:14px;height:14px;background:rgba(16,185,129,.3);border-radius:3px;"></span> Javob berilgan</div>
+            <div><span style="display:inline-block;width:14px;height:14px;background:rgba(245,158,11,.5);border:2px solid var(--c-warning);border-radius:3px;"></span> Belgilangan</div>
+        </div>
+    </aside>
+
+    <main class="ep-exam-main">
+        <div class="ep-exam-topbar">
+            <div>
+                <h5 class="mb-0">@Model.Exam.Title</h5>
+                <small class="text-muted-2"><span id="qProgress">1</span>/@Model.Questions.Count · Buzilishlar: <span id="warnCount">0/@Model.MaxViolations</span></small>
+            </div>
+            <div class="ep-face-status"><span class="ep-face-dot" id="faceDot"></span><small id="faceLbl">Yuz tekshirilmoqda…</small></div>
+            <div class="ep-timer" id="timer">00:00</div>
+        </div>
+
+        <div id="questionContainer"></div>
+
+        <div class="ep-exam-actions">
+            <button id="prevQ" class="ep-btn-outline" type="button"><i class="fas fa-arrow-left"></i> Oldingi</button>
+            <div class="d-flex gap-2">
+                <button id="markReview" class="ep-btn-outline" type="button"><i class="fas fa-flag"></i> Belgilash</button>
+                <button id="submitExam" class="ep-btn-primary" type="button" style="background: var(--c-success);"><i class="fas fa-check"></i> Topshirish</button>
+            </div>
+            <button id="nextQ" class="ep-btn-primary" type="button">Keyingi <i class="fas fa-arrow-right"></i></button>
+        </div>
+    </main>
+
+    <aside class="ep-exam-side right">
+        <div>
+            <h6 class="text-muted-2 mb-2">YUZ MONITORI</h6>
+            <div class="ep-face-preview"><video id="faceMonitor" autoplay muted playsinline></video></div>
+            <small class="text-muted-2 d-block mt-2">Shaxs uzluksiz tekshirilmoqda</small>
+        </div>
+        <div class="mt-auto small text-muted-2">
+            <div><i class="fas fa-shield-alt"></i> Anti-cheat YOQILGAN</div>
+            <div><i class="fas fa-expand"></i> Toʻliq ekran shart</div>
+            <div><i class="fas fa-exclamation-circle"></i> Maks. @Model.MaxViolations buzilish</div>
+        </div>
+    </aside>
+</div>
+
+<div class="ep-warning-modal" id="warningModal">
+    <div class="box">
+        <i class="fas fa-exclamation-triangle"></i>
+        <h4 id="wmTitle">Diqqat</h4>
+        <p id="wmMsg" class="text-muted-2">Buzilish aniqlandi.</p>
+        <button class="ep-btn-primary" onclick="document.getElementById('warningModal').classList.remove('show')">OK</button>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+window.epExamData = {
+    sessionId: '@Model.Session.Id',
+    examId: '@Model.Exam.Id',
+    timeRemaining: @Model.TimeRemainingSeconds,
+    maxViolations: @Model.MaxViolations,
+    faceThreshold: @Model.FaceThreshold.ToString(System.Globalization.CultureInfo.InvariantCulture),
+    faceDescriptor: @Html.Raw(string.IsNullOrEmpty(Model.UserFaceDescriptor) ? "null" : Model.UserFaceDescriptor),
+    questions: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Questions, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase })),
+    existing: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ExistingAnswers.ToDictionary(k => k.Key.ToString(), v => v.Value)))
+};
+</script>
+<script src="~/js/exam-take.js" asp-append-version="true"></script>
+}

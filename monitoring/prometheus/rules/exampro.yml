@@ -1,0 +1,67 @@
+groups:
+  - name: exampro-app
+    interval: 30s
+    rules:
+      - alert: ExamProWebDown
+        expr: up{job="exampro-web"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "ExamPro web app is DOWN"
+          description: "Target {{ $labels.instance }} unreachable for 2m."
+
+      - alert: HighRequestErrorRate
+        expr: |
+          sum(rate(http_requests_received_total{code=~"5.."}[5m]))
+          /
+          sum(rate(http_requests_received_total[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "5xx error rate > 5%"
+          description: "ExamPro web returning 5xx errors above 5%."
+
+      - alert: HighMemoryUsage
+        expr: process_resident_memory_bytes{job="exampro-web"} > 1.5e9
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "ExamPro using > 1.5GB memory"
+
+  - name: exampro-infra
+    interval: 30s
+    rules:
+      - alert: PostgresDown
+        expr: pg_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL is DOWN"
+
+      - alert: RedisDown
+        expr: redis_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Redis is DOWN"
+
+      - alert: HostHighCPU
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Host CPU > 85%"
+
+      - alert: HostLowDisk
+        expr: (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) * 100 < 15
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk space < 15%"

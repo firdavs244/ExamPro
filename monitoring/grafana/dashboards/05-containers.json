@@ -1,0 +1,43 @@
+{
+  "annotations": {"list": []},
+  "editable": true,
+  "graphTooltip": 1,
+  "panels": [
+    {"type": "timeseries", "title": "Container CPU usage", "id": 1, "gridPos": {"h": 9, "w": 24, "x": 0, "y": 0},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "sum by(name) (rate(container_cpu_usage_seconds_total{name=~\"exampro-.*\"}[1m]))", "legendFormat": "{{name}}", "refId": "A"}],
+     "fieldConfig": {"defaults": {"unit": "percentunit"}}},
+
+    {"type": "timeseries", "title": "Container memory usage", "id": 2, "gridPos": {"h": 9, "w": 12, "x": 0, "y": 9},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "container_memory_usage_bytes{name=~\"exampro-.*\"}", "legendFormat": "{{name}}", "refId": "A"}],
+     "fieldConfig": {"defaults": {"unit": "bytes"}}},
+
+    {"type": "timeseries", "title": "Container network RX/TX", "id": 3, "gridPos": {"h": 9, "w": 12, "x": 12, "y": 9},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [
+       {"expr": "sum by(name) (rate(container_network_receive_bytes_total{name=~\"exampro-.*\"}[1m]))", "legendFormat": "{{name}} RX", "refId": "A"},
+       {"expr": "sum by(name) (rate(container_network_transmit_bytes_total{name=~\"exampro-.*\"}[1m]))", "legendFormat": "{{name}} TX", "refId": "B"}
+     ],
+     "fieldConfig": {"defaults": {"unit": "Bps"}}},
+
+    {"type": "timeseries", "title": "Container filesystem usage", "id": 4, "gridPos": {"h": 9, "w": 12, "x": 0, "y": 18},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "container_fs_usage_bytes{name=~\"exampro-.*\"}", "legendFormat": "{{name}} {{device}}", "refId": "A"}],
+     "fieldConfig": {"defaults": {"unit": "bytes"}}},
+
+    {"type": "timeseries", "title": "Container restarts", "id": 5, "gridPos": {"h": 9, "w": 12, "x": 12, "y": 18},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "changes(container_start_time_seconds{name=~\"exampro-.*\"}[10m])", "legendFormat": "{{name}}", "refId": "A"}]}
+  ],
+  "refresh": "15s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["exampro", "containers", "cadvisor"],
+  "templating": {"list": []},
+  "time": {"from": "now-1h", "to": "now"},
+  "timezone": "browser",
+  "title": "ExamPro — Containers (cAdvisor)",
+  "uid": "exampro-cadvisor",
+  "version": 1
+}

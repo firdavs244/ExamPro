@@ -1,0 +1,127 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Kirish";
+}
+
+<div class="ep-auth-wrap">
+    <aside class="ep-auth-side">
+        <div class="text-center position-relative">
+            <i class="fas fa-graduation-cap" style="font-size:5rem; color:white;"></i>
+            <h2 class="mt-3 fw-bold">Xush kelibsiz!</h2>
+            <p class="opacity-75">Parol yoki yuz orqali tezda kiring.</p>
+        </div>
+    </aside>
+
+    <div class="ep-auth-form-wrap">
+        <div class="ep-auth-form animate__animated animate__fadeInRight">
+            <h3 class="fw-bold mb-1">Tizimga kirish</h3>
+            <p class="text-muted-2 mb-4">Kerakli usulni tanlang</p>
+
+            <ul class="nav nav-pills mb-4" id="loginMethods">
+                <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#pwd-pane"><i
+                    class="fas fa-key"></i> Parol</button></li>
+                    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#face-pane"><i
+                        class="fas fa-face-smile"></i> Yuz ID</button></li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="pwd-pane">
+                            <form asp-action="Login" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" asp-for="ReturnUrl" />
+                                <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+                                <div class="mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input asp-for="Email" class="form-control" autocomplete="email" />
+                                    <span asp-validation-for="Email" class="text-danger small"></span>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Parol</label>
+                                    <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                                    <span asp-validation-for="Password" class="text-danger small"></span>
+                                </div>
+                                <div class="form-check mb-3">
+                                    <input asp-for="RememberMe" class="form-check-input" id="rm" />
+                                    <label class="form-check-label" for="rm">Meni eslab qol</label>
+                                </div>
+                                <button type="submit" class="ep-btn-primary w-100"><i class="fas fa-sign-in-alt"></i>
+                                    Kirish</button>
+                                </form>
+                            </div>
+
+                            <div class="tab-pane fade" id="face-pane">
+                                <div class="mb-3">
+                                    <label class="form-label">Email (ixtiyoriy)</label>
+                                    <input id="faceEmail" type="email" class="form-control"
+                                           placeholder="Yoki bo'sh qoldiring — barcha foydalanuvchilar bo'yicha qidiriladi" />
+                                </div>
+                                <div class="ep-camera mb-3" id="faceCamera"><video id="faceVideo" autoplay muted
+                                                                                       playsinline></video></div>
+                                    <div id="faceStatus" class="text-center text-muted-2 small mb-3">"Yuzni skaner qilish" tugmasini
+                                        bosing</div>
+                                        <button id="faceLoginBtn" class="ep-btn-primary w-100" type="button" disabled><i
+                                            class="fas fa-camera"></i> Yuzni skaner qilish</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="text-center mt-4 text-muted-2">
+                                        Hisobingiz yo'qmi? <a asp-action="Register" class="fw-bold">Ro'yxatdan o'ting</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        @section Scripts {
+                            <script src="~/js/face-api.min.js"></script>
+                            <script src="~/js/face-recognition.js" asp-append-version="true"></script>
+                            <script>
+                                const faceBtn = document.getElementById('faceLoginBtn');
+                                const faceStatus = document.getElementById('faceStatus');
+                                let cameraReady = false;
+
+                                document.querySelector('[data-bs-target="#face-pane"]').addEventListener('shown.bs.tab', async () => {
+                                if (cameraReady) return;
+                                if (!window.epFace) { faceStatus.textContent = 'face-api yuklanmadi'; return; }
+                                faceStatus.textContent = 'Modellar yuklanmoqda...';
+                                try {
+                                await window.epFace.loadModels();
+                                faceStatus.textContent = 'Kamera yoqilmoqda...';
+                                await window.epFace.startCamera(document.getElementById('faceVideo'));
+                                cameraReady = true;
+                                faceBtn.disabled = false;
+                                faceStatus.textContent = 'Tayyor — kameraga qarang va tugmani bosing';
+                                } catch (e) {
+                                faceStatus.textContent = 'Kamera/model xatosi: ' + (e.message || e);
+                                }
+                                });
+
+                                faceBtn.addEventListener('click', async () => {
+                                faceBtn.disabled = true;
+                                faceStatus.textContent = 'Yuz aniqlanmoqda...';
+                                try {
+                                // Capture multiple samples and average for better accuracy
+                                const desc = await window.epFace.captureMultiple(document.getElementById('faceVideo'), 3, faceStatus);
+                                if (!desc) { faceStatus.textContent = 'Yuz topilmadi. Qayta urinib ko\'ring.'; faceBtn.disabled = false; return; }
+                                faceStatus.textContent = 'Tekshirilmoqda...';
+                                const email = document.getElementById('faceEmail').value;
+                                const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+                                const r = await fetch('@Url.Action("FaceLogin", "Account")', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
+                                body: JSON.stringify({ email: email, faceDescriptor: JSON.stringify(desc) })
+                                });
+                                const j = await r.json();
+                                if (r.ok) {
+                                faceStatus.innerHTML = '<span style="color:var(--c-success)">✓ Muvaffaqiyatli! Yo\'naltirilmoqda...</span>';
+                                window.location = j.redirect || '/Dashboard';
+                                } else {
+                                faceStatus.innerHTML = '<span style="color:var(--c-danger)">✗ ' + (j.error || 'Xato') + '</span>';
+                                faceBtn.disabled = false;
+                                }
+                                } catch (e) {
+                                faceStatus.textContent = 'Xato: ' + (e.message || e);
+                                faceBtn.disabled = false;
+                                }
+                                });
+                            </script>
+                        }
